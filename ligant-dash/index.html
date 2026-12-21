@@ -4,123 +4,234 @@
 .lg{direction:rtl;font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
 .lg h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
 .lg h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
-.lg-sub{color:var(--color-fg-muted);margin:4px 0 0}
-.lg-take{font-size:var(--cds-font-size-body);margin:var(--cds-gap-sm) 0 0;line-height:1.7}
-.lg-take b{font-variant-numeric:tabular-nums}
-.lg-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:end}
+.lg h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.lg-sub{color:var(--color-fg-muted);margin:4px 0 0;font-size:var(--cds-font-size-caption)}
+.lg-hint{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-md);line-height:1.6}
+.lg-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--cds-gap-md)}
+.lg-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:end}
 .lg-controls label{display:flex;flex-direction:column;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .lg-controls input{font:inherit;padding:6px 8px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg)}
-.lg-btn{font:inherit;padding:6px 12px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
+.lg-btn{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
+.lg-btn[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.lg-btn:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.lg-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--color-border-line);padding-bottom:0}
+.lg-tab{font:inherit;font-size:var(--cds-font-size-body);padding:10px 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--color-fg-muted);cursor:pointer;white-space:nowrap}
+.lg-tab[aria-selected="true"]{color:var(--color-fg);border-bottom-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.lg-tab:focus-visible{outline:2px solid var(--color-fg);outline-offset:-2px}
+.lg-sec{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
 .lg-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.lg-verdict{display:flex;flex-direction:column;gap:6px}
+.lg-verdict .lg-state{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
+.lg-verdict p{margin:0;line-height:1.8}
+.lg-verdict b{font-variant-numeric:tabular-nums}
 .lg-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md)}
 .lg-kpi .lg-l{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .lg-kpi .lg-v{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin-top:6px;min-height:1.3em}
 .lg-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-md)}
-.lg-chart{position:relative;min-height:170px}
-.lg-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap}
+.lg-chart{position:relative;min-height:200px}
+.lg-chart.lg-short{min-height:150px}
+.lg-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:var(--cds-gap-sm)}
+.lg-legend span{display:inline-flex;align-items:center;gap:6px}
+.lg-sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.lg-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:pre;line-height:1.5;z-index:2}
 .lg-tablewrap{overflow-x:auto}
 .lg table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
-.lg th,.lg td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
-.lg th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
-.lg td.lg-wrap{white-space:normal;min-width:180px}
+.lg th,.lg td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap;vertical-align:top}
+.lg thead th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.lg td.lg-wrap{white-space:normal;min-width:200px;line-height:1.6}
 .lg tr.lg-total td{font-weight:var(--cds-font-weight-medium)}
-.lg-recs{margin:0;padding-inline-start:0;list-style:none;display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-height:60px}
-.lg-recs li{padding:10px 12px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);line-height:1.6}
-.lg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--cds-gap-md);min-height:80px}
-.lg-cr h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 4px;overflow-wrap:anywhere}
+.lg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:var(--cds-gap-md);min-height:80px}
+.lg-cr h3{overflow-wrap:anywhere}
 .lg-cr .lg-meta{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:8px}
-.lg-cr .lg-verdict{font-weight:var(--cds-font-weight-medium);margin:8px 0 4px}
+.lg-cr .lg-vd{font-weight:var(--cds-font-weight-medium);margin:8px 0 4px}
 .lg-cr .lg-act{font-size:var(--cds-font-size-caption);line-height:1.6}
-.lg-cr table td,.lg-cr table th{padding:4px 6px}
+.lg-cr table th,.lg-cr table td{padding:4px 6px}
+.lg-cr table th{color:var(--color-fg-muted);font-weight:400}
+.lg-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--cds-gap-md)}
 .lg-empty{color:var(--color-fg-muted)}
 .lg-err{color:var(--color-bad)}
 .lg details{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.7}
 .lg .axis text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.lg .axis path,.lg .axis line{stroke:var(--cds-chart-axis)}
+.lg .grid line{stroke:var(--cds-chart-grid)}
+.lg .grid path{display:none}
 </style>
 
 <div class="lg" data-read lang="ar" dir="rtl">
-  <header id="top">
-    <h1>داشبورد إعلانات ليقنت</h1>
-    <p class="lg-sub">تيك توك · سناب شات · فيسبوك — كل المبالغ بالريال السعودي</p>
-    <p class="lg-take" id="takeaway">في الفترة دي صرفت <b data-draw="t_spend" data-source="platforms" data-field="spend" data-where="key=total" class="dash-skeleton">—</b> ر.س، وجبت <b data-draw="t_orders" data-source="platforms" data-field="purchases" data-where="key=total" class="dash-skeleton">—</b> طلب، وأعلى منصة صرف هي <b data-draw="t_top" class="dash-skeleton">—</b>.</p>
+  <header class="lg-top" id="top">
+    <div>
+      <h1>داشبورد إعلانات ليقنت</h1>
+      <p class="lg-sub">تيك توك · سناب شات · فيسبوك — كل المبالغ بالريال السعودي · بيتحدث تلقائي كل 24 ساعة</p>
+    </div>
+    <div class="lg-controls" id="dates">
+      <label>من<input type="date" id="lg-start" min="2024-01-01" max="2030-12-31"></label>
+      <label>إلى<input type="date" id="lg-end" min="2024-01-01" max="2030-12-31"></label>
+      <button class="lg-btn" id="lg-reset" type="button">آخر 7 أيام</button>
+    </div>
   </header>
 
-  <div class="lg-controls" id="dates">
-    <label>من<input type="date" id="lg-start" min="2024-01-01" max="2030-12-31"></label>
-    <label>إلى<input type="date" id="lg-end" min="2024-01-01" max="2030-12-31"></label>
-    <button class="lg-btn" id="lg-reset" type="button">آخر 7 أيام</button>
-  </div>
+  <nav class="lg-tabs" role="tablist" aria-label="أقسام التقرير">
+    <button class="lg-tab" role="tab" type="button" data-tab="summary" aria-selected="true">① الملخص</button>
+    <button class="lg-tab" role="tab" type="button" data-tab="numbers" aria-selected="false">② الأرقام والمقارنة</button>
+    <button class="lg-tab" role="tab" type="button" data-tab="creatives" aria-selected="false">③ الكريتيفز</button>
+    <button class="lg-tab" role="tab" type="button" data-tab="causes" aria-selected="false">④ السبب الحقيقي</button>
+    <button class="lg-tab" role="tab" type="button" data-tab="plan" aria-selected="false">⑤ خطة الأكشن</button>
+  </nav>
 
-  <section class="lg-kpis" id="kpis">
-    <div class="lg-card lg-kpi" id="kpi-spend" data-embeddable><div class="lg-l">إجمالي الصرف (ر.س)</div><div class="lg-v dash-skeleton" data-draw="k_spend" data-source="platforms" data-field="spend" data-where="key=total" data-fetchpriority="high">—</div></div>
-    <div class="lg-card lg-kpi" id="kpi-orders"><div class="lg-l">الطلبات</div><div class="lg-v dash-skeleton" data-draw="k_orders" data-source="platforms" data-field="purchases" data-where="key=total">—</div></div>
-    <div class="lg-card lg-kpi" id="kpi-cpa"><div class="lg-l">تكلفة الطلب CPA (ر.س)</div><div class="lg-v dash-skeleton" data-draw="k_cpa" data-source="platforms" data-field="cpa" data-where="key=total">—</div></div>
-    <div class="lg-card lg-kpi" id="kpi-roas"><div class="lg-l">العائد ROAS</div><div class="lg-v dash-skeleton" data-draw="k_roas" data-source="platforms" data-field="roas" data-where="key=total">—</div></div>
-    <div class="lg-card lg-kpi" id="kpi-rev"><div class="lg-l">المبيعات المسجّلة (ر.س)</div><div class="lg-v dash-skeleton" data-draw="k_rev" data-source="platforms" data-field="revenue" data-where="key=total">—</div></div>
-  </section>
-
-  <section class="lg-two">
-    <div class="lg-card" id="spend-chart-card" data-embeddable>
-      <h2>الصرف حسب المنصة</h2>
-      <div class="lg-chart" data-draw="spendchart" data-source="platforms"></div>
+  <!-- ① SUMMARY -->
+  <section class="lg-sec" id="summary" role="tabpanel">
+    <div class="lg-card lg-verdict" id="verdict" data-embeddable>
+      <div class="lg-state dash-skeleton" data-draw="v_state" data-source="platforms" data-field="status" data-where="key=total" data-fetchpriority="high">—</div>
+      <p>صرفت <b data-draw="t_spend" data-source="platforms" data-field="spend" data-where="key=total">—</b> ر.س وجبت <b data-draw="t_orders" data-source="platforms" data-field="purchases" data-where="key=total">—</b> طلب بتكلفة <b data-draw="t_cpa" data-source="platforms" data-field="cpa" data-where="key=total">—</b> ر.س للطلب وعائد <b data-draw="t_roas" data-source="platforms" data-field="roas" data-where="key=total">—</b>. أعلى منصة صرف: <b data-draw="t_top">—</b>.</p>
+      <p>أولوية النهارده: <b data-draw="t_first" data-source="recs" data-field="text" data-row="0">—</b></p>
     </div>
-    <div class="lg-card" id="recs-card" data-embeddable>
-      <h2>التوصيات</h2>
-      <ol class="lg-recs" data-draw="recs" data-source="recs"></ol>
-    </div>
-  </section>
 
-  <section class="lg-card" id="platforms-card" data-embeddable>
-    <h2>المنصات: صرفت إيه والتكلفة كام</h2>
-    <div class="lg-tablewrap">
-      <table data-source="platforms" data-row-key="key">
-        <thead><tr>
-          <th data-field="platform">المنصة</th>
-          <th data-field="spend">الصرف (ر.س)</th>
-          <th data-field="impressions">الظهور</th>
-          <th data-field="clicks">النقرات</th>
-          <th data-field="ctr">CTR %</th>
-          <th data-field="cpm">CPM (ر.س)</th>
-          <th data-field="cpc">CPC (ر.س)</th>
-          <th data-field="purchases">الطلبات</th>
-          <th data-field="cpa">CPA (ر.س)</th>
-          <th data-field="roas">ROAS</th>
-        </tr></thead>
-        <tbody data-draw="ptable"></tbody>
-      </table>
+    <div class="lg-kpis" id="kpis">
+      <div class="lg-card lg-kpi" id="kpi-spend" data-embeddable><div class="lg-l">إجمالي الصرف (ر.س)</div><div class="lg-v dash-skeleton" data-draw="k_spend" data-source="platforms" data-field="spend" data-where="key=total" data-fetchpriority="high">—</div></div>
+      <div class="lg-card lg-kpi" id="kpi-orders"><div class="lg-l">الطلبات</div><div class="lg-v dash-skeleton" data-draw="k_orders" data-source="platforms" data-field="purchases" data-where="key=total">—</div></div>
+      <div class="lg-card lg-kpi" id="kpi-cpa"><div class="lg-l">تكلفة الطلب CPA (ر.س)</div><div class="lg-v dash-skeleton" data-draw="k_cpa" data-source="platforms" data-field="cpa" data-where="key=total">—</div></div>
+      <div class="lg-card lg-kpi" id="kpi-roas"><div class="lg-l">العائد ROAS</div><div class="lg-v dash-skeleton" data-draw="k_roas" data-source="platforms" data-field="roas" data-where="key=total">—</div></div>
+      <div class="lg-card lg-kpi" id="kpi-rev"><div class="lg-l">المبيعات المسجّلة (ر.س)</div><div class="lg-v dash-skeleton" data-draw="k_rev" data-source="platforms" data-field="revenue" data-where="key=total">—</div></div>
+    </div>
+
+    <div class="lg-card" id="daily-card" data-embeddable>
+      <h2>الصرف والطلبات يوم بيوم</h2>
+      <div class="lg-legend"><span><i class="lg-sw" data-sw="0"></i>تيك توك</span><span><i class="lg-sw" data-sw="1"></i>سناب شات</span><span><i class="lg-sw" data-sw="2"></i>فيسبوك</span><span>الرقم فوق العمود = الطلبات</span></div>
+      <div class="lg-chart" data-draw="dailychart" data-source="daily"></div>
     </div>
   </section>
 
-  <section id="creatives">
-    <h2>تحليل الكريتيفز — كل إعلان لوحده</h2>
-    <div class="lg-cards" data-draw="cards" data-source="ads"></div>
+  <!-- ② NUMBERS -->
+  <section class="lg-sec" id="numbers" role="tabpanel" hidden>
+    <div class="lg-two">
+      <div class="lg-card" id="spend-chart-card" data-embeddable>
+        <h2>الصرف حسب المنصة</h2>
+        <div class="lg-chart lg-short" data-draw="spendchart" data-source="platforms"></div>
+      </div>
+      <div class="lg-card" id="roas-chart-card" data-embeddable>
+        <h2>العائد ROAS حسب المنصة</h2>
+        <div class="lg-chart lg-short" data-draw="roaschart" data-source="platforms"></div>
+      </div>
+    </div>
+
+    <div class="lg-card" id="platforms-card" data-embeddable>
+      <h2>المنصات: صرفت إيه والتكلفة كام</h2>
+      <div class="lg-tablewrap">
+        <table data-source="platforms" data-row-key="key">
+          <thead><tr>
+            <th data-field="platform">المنصة</th>
+            <th data-field="spend">الصرف (ر.س)</th>
+            <th data-field="share">من الصرف %</th>
+            <th data-field="impressions">الظهور</th>
+            <th data-field="clicks">النقرات</th>
+            <th data-field="ctr">CTR %</th>
+            <th data-field="cpm">CPM (ر.س)</th>
+            <th data-field="cpc">CPC (ر.س)</th>
+            <th data-field="purchases">الطلبات</th>
+            <th data-field="cpa">CPA (ر.س)</th>
+            <th data-field="roas">ROAS</th>
+          </tr></thead>
+          <tbody data-draw="ptable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="lg-card" id="bench-card" data-embeddable>
+      <h2>الأرقام مقابل الحدود</h2>
+      <p class="lg-hint">كل منصة صرفت في الفترة، كل مقياس قدّام الحد المستهدف وحالته.</p>
+      <div class="lg-tablewrap">
+        <table data-source="bench" data-row-key="key">
+          <thead><tr>
+            <th data-field="platform">المنصة</th>
+            <th data-field="metric">المقياس</th>
+            <th data-field="value">القيمة</th>
+            <th data-field="target">الحد</th>
+            <th data-field="status">الحالة</th>
+            <th data-field="note">التفسير</th>
+          </tr></thead>
+          <tbody data-draw="btable"></tbody>
+        </table>
+      </div>
+    </div>
   </section>
 
-  <section class="lg-card" id="creatives-summary" data-embeddable>
-    <h2>ملخص الكريتيفز</h2>
-    <div class="lg-tablewrap">
-      <table data-source="ads" data-row-key="key">
-        <thead><tr>
-          <th data-field="platform">المنصة</th>
-          <th data-field="ad">الإعلان</th>
-          <th data-field="spend">الصرف (ر.س)</th>
-          <th data-field="ctr">CTR %</th>
-          <th data-field="purchases">الطلبات</th>
-          <th data-field="cpa">CPA (ر.س)</th>
-          <th data-field="roas">ROAS</th>
-          <th data-field="verdict">الحالة</th>
-          <th data-field="action">التوصية</th>
-        </tr></thead>
-        <tbody data-draw="atable"></tbody>
-      </table>
+  <!-- ③ CREATIVES -->
+  <section class="lg-sec" id="creatives" role="tabpanel" hidden>
+    <div class="lg-card" id="creative-cards" data-embeddable>
+      <h2>أعلى الكريتيفز صرفًا — كل إعلان لوحده</h2>
+      <p class="lg-hint">أعلى 12 إعلان صرف 30 ر.س أو أكتر. الباقي في الجدول تحت.</p>
+      <div class="lg-filters" id="cfilter">
+        <button class="lg-btn" type="button" data-pf="" aria-pressed="true">الكل</button>
+        <button class="lg-btn" type="button" data-pf="tiktok" aria-pressed="false">تيك توك</button>
+        <button class="lg-btn" type="button" data-pf="snap" aria-pressed="false">سناب شات</button>
+        <button class="lg-btn" type="button" data-pf="meta" aria-pressed="false">فيسبوك</button>
+      </div>
+      <div class="lg-cards" data-draw="cards" data-source="ads"></div>
+    </div>
+
+    <div class="lg-card" id="creatives-summary" data-embeddable>
+      <h2>ملخص كل الكريتيفز</h2>
+      <div class="lg-tablewrap">
+        <table data-source="ads" data-row-key="key">
+          <thead><tr>
+            <th data-field="platform">المنصة</th>
+            <th data-field="ad">الإعلان</th>
+            <th data-field="spend">الصرف (ر.س)</th>
+            <th data-field="ctr">CTR %</th>
+            <th data-field="completion">اكتمال الفيديو %</th>
+            <th data-field="purchases">الطلبات</th>
+            <th data-field="cpa">CPA (ر.س)</th>
+            <th data-field="roas">ROAS</th>
+            <th data-field="verdict">الحالة</th>
+            <th data-field="action">التوصية</th>
+          </tr></thead>
+          <tbody data-draw="atable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ ROOT CAUSE -->
+  <section class="lg-sec" id="causes" role="tabpanel" hidden>
+    <div class="lg-card" id="causes-card" data-embeddable>
+      <h2>السبب الحقيقي ورا الأرقام</h2>
+      <div class="lg-tablewrap">
+        <table data-source="causes" data-row-key="n">
+          <thead><tr>
+            <th data-field="cause">السبب</th>
+            <th data-field="what">إيه اللي بيحصل</th>
+            <th data-field="fix">الحل</th>
+          </tr></thead>
+          <tbody data-draw="ctable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ ACTION PLAN -->
+  <section class="lg-sec" id="plan" role="tabpanel" hidden>
+    <div class="lg-card" id="plan-card" data-embeddable>
+      <h2>خطة الأكشن</h2>
+      <div class="lg-tablewrap">
+        <table data-source="recs" data-row-key="n">
+          <thead><tr>
+            <th data-field="n">#</th>
+            <th data-field="text">الأكشن</th>
+            <th data-field="priority">الأولوية</th>
+            <th data-field="when">الموعد</th>
+          </tr></thead>
+          <tbody data-draw="rtable"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
   <details id="notes">
     <summary>إزاي الأرقام اتحسبت</summary>
-    <p>الحسابات: تيك توك (فاستس_adv_xyfdt8 + ligantad1116 + ligantad AD ACC، بالريال)، فيسبوك (LIGANT، بالريال)، سناب (ligant prepay USD، بالدولار ومحوّل للريال بسعر ثابت 3.75). الداتا بتتحدث تلقائي مرة كل 24 ساعة لما الصفحة تتفتح.</p>
+    <p>الحسابات: تيك توك (فاستس_adv_xyfdt8 + ligantad1116 + ligantad AD ACC، بالريال)، فيسبوك (LIGANT، بالريال)، سناب (ligant prepay USD، بالدولار ومحوّل للريال بسعر ثابت 3.75). الداتا بتتحدث تلقائي مرة كل 24 ساعة لما الصفحة تتفتح. الرسم اليومي لحد 30 يوم.</p>
     <p>الطلبات: تيك توك = Complete Payment، فيسبوك = Purchases، سناب = Purchases (نافذة 28 يوم سوايب / يوم مشاهدة). ROAS = المبيعات المسجّلة ÷ الصرف.</p>
-    <p>قواعد الحكم على الكريتيف: أقل من 30 ر.س = بيانات قليلة · 100 ر.س+ بدون طلب = أوقف · ROAS ≥ 3 = Winner (Scale) · ROAS 1.8–3 = مقبول · أقل من 1.8 = خسران · CTR أقل من 0.5% = الـ Hook ضعيف.</p>
+    <p>الحدود (افتراضات لسوق السعودية بالريال، مش أرقام رسمية): CTR 🟢 فوق 1% · 🟡 0.5–1% · 🔴 تحت 0.5% — CPM 🟢 تحت 15 · 🟡 15–30 · 🔴 فوق 30 — CPC 🟢 تحت 1.5 · 🟡 1.5–3 · 🔴 فوق 3 — CPA 🟢 تحت 60 · 🟡 60–120 · 🔴 فوق 120 — ROAS 🟢 من 3x · 🟡 1.8–3x · 🔴 تحت 1.8x.</p>
+    <p>الحكم على الكريتيف: أقل من 30 ر.س = بيانات قليلة · 100 ر.س+ بدون طلب = أوقف · ROAS ≥ 3 = Winner · 1.8–3 = مقبول · أقل من 1.8 = خسران · CTR أقل من 0.5% = الـ Hook ضعيف.</p>
   </details>
 </div>
 
@@ -128,11 +239,11 @@
 (function(){
   const pad=(n)=>String(n).padStart(2,'0');
   const ymd=(d)=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-  const addDays=(s,k)=>{const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d+k);return ymd(t);};
+  const addDays=(s,k)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+k));};
   window.LG = window.LG || {};
   LG.addDays = addDays;
   LG.last7 = function(){const now=new Date();const end=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1));return {start:addDays(end,-6),end:end,endx:addDays(end,1)};};
-  LG.setRange = function(start,end){ if(!start||!end||start>end) return; dash.setParams({start:start,end:end,endx:addDays(end,1)}); };
+  LG.setRange = function(start,end){ if(!start||!end||start>end) return; if(addDays(start,29)<end) start=addDays(end,-29); dash.setParams({start:start,end:end,endx:addDays(end,1)}); };
   dash.setParams(LG.last7());
 
   const nf0=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
@@ -142,8 +253,35 @@
   LG.pct=(v)=>v==null?'—':nf2.format(v);
   LG.x=(v)=>v==null?'—':nf2.format(v)+'x';
   LG.unskel=(el,st)=>{ if(st!=='loading') el.classList.remove('dash-skeleton'); };
+  LG.pf = '';
 
-  // date controls (listen only)
+  // legend swatches
+  document.querySelectorAll('[data-sw]').forEach((el)=>{ el.style.background = dash.colors[Number(el.getAttribute('data-sw')) % dash.colors.length]; });
+
+  // tabs
+  const tabs = () => document.querySelectorAll('.lg-tab');
+  LG.openTab = function(id, push){
+    const ids = Array.from(tabs()).map((b)=>b.getAttribute('data-tab'));
+    if (!ids.includes(id)) id = ids[0];
+    tabs().forEach((b)=>{ const on = b.getAttribute('data-tab')===id; b.setAttribute('aria-selected', on?'true':'false'); b.setAttribute('tabindex', on?'0':'-1'); });
+    ids.forEach((t)=>{ document.querySelectorAll('#'+t).forEach((s)=>{ s.hidden = t!==id; }); });
+    if (push) dash.setLink(id);
+  };
+  tabs().forEach((b)=>b.addEventListener('click',()=>LG.openTab(b.getAttribute('data-tab'), true)));
+  const h = (location.hash||'').slice(1);
+  if (h) LG.openTab(h, false);
+  let printed = null;
+  window.addEventListener('beforeprint',()=>{ if(printed) return; printed = Array.from(document.querySelectorAll('.lg-sec')).map((s)=>[s,s.hidden]); printed.forEach(([s])=>{s.hidden=false;}); });
+  window.addEventListener('afterprint',()=>{ if(!printed) return; printed.forEach(([s,hd])=>{s.hidden=hd;}); printed=null; });
+
+  // platform filter for creatives
+  document.querySelectorAll('#cfilter [data-pf]').forEach((b)=>b.addEventListener('click',()=>{
+    LG.pf = b.getAttribute('data-pf');
+    document.querySelectorAll('#cfilter [data-pf]').forEach((x)=>x.setAttribute('aria-pressed', x===b?'true':'false'));
+    dash.draw('cards'); dash.draw('atable');
+  }));
+
+  // date controls
   const s=document.getElementById('lg-start'), e=document.getElementById('lg-end'), r=document.getElementById('lg-reset');
   const sync=()=>{const p=dash.params(); if(s&&document.activeElement!==s) s.value=p.start||''; if(e&&document.activeElement!==e) e.value=p.end||'';};
   const onch=()=>{ if(s.value&&s.validity.valid&&e.value&&e.validity.valid) LG.setRange(s.value,e.value); };
@@ -210,6 +348,47 @@ dash.loader('snap_ad_names', {
   }))
 });
 
+dash.loader('tiktok_daily', {
+  description: 'صف لكل حساب تيك توك لكل يوم: الصرف والطلبات وقيمة المبيعات (ROAS × الصرف).',
+  fn: ({answer}) => {
+    if (answer && answer.code != null && answer.code !== 0) throw new Error(answer.message || 'TikTok error');
+    const list = (answer && answer.data && answer.data.list) || [];
+    const n = (v) => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
+    return list.map((r) => { const m = r.metrics || {}; const spend = n(m.spend); return {
+      date: String(r.dimensions.stat_time_day).slice(0, 10), advertiser_id: String(r.dimensions.advertiser_id),
+      spend, purchases: n(m.complete_payment), revenue: n(m.complete_payment_roas) * spend
+    }; });
+  }
+});
+
+dash.loader('meta_daily', {
+  description: 'يفك ad_entities لصف لكل يوم فيه صرف على فيسبوك.',
+  fn: ({answer}) => {
+    if (answer && answer.error) throw new Error(answer.error.message || String(answer.error));
+    let ents = answer && answer.ad_entities;
+    if (typeof ents === 'string') ents = JSON.parse(ents);
+    const n = (x) => { if (x == null) return 0; if (typeof x === 'object') return 'value' in x ? n(x.value) : 0; const v = parseFloat(String(x).replace(/[,%]/g, '')); return isFinite(v) ? v : 0; };
+    return (ents || []).map((r) => ({ date: r.date_start, spend: n(r.amount_spent), purchases: n(r.omni_purchase), revenue: n(r.omni_purchase_values) }));
+  }
+});
+
+dash.loader('snap_daily', {
+  description: 'يجمع حملات سناب لكل يوم: الصرف والطلبات والقيمة (بالدولار من micro).',
+  fn: ({answer}) => {
+    if (answer && answer.request_status && answer.request_status !== 'SUCCESS') throw new Error(answer.debug_message || answer.request_status);
+    const t = answer && answer.timeseries_stats && answer.timeseries_stats[0] && answer.timeseries_stats[0].timeseries_stat;
+    const camps = (t && t.breakdown_stats && t.breakdown_stats.campaign) || [];
+    const by = new Map();
+    for (const c of camps) for (const d of c.timeseries || []) {
+      const st = d.start_time; const date = String(st && typeof st === 'object' ? st.value : st).slice(0, 10);
+      const s = d.stats || {}; const o = by.get(date) || {date, spend_usd: 0, purchases: 0, value_usd: 0};
+      o.spend_usd += (s.spend || 0) / 1e6; o.purchases += s.conversion_purchases || 0; o.value_usd += (s.conversion_purchases_value || 0) / 1e6;
+      by.set(date, o);
+    }
+    return {rows: Array.from(by.values()).sort((a, b) => a.date < b.date ? -1 : 1), truncated: !!(t && t.paging && t.paging.next_link)};
+  }
+});
+
 dash.calc('ads', {
   inputs: ['tiktok_ads', 'meta_ads', 'snap_ads', 'snap_ad_names'],
   title: 'كل الإعلانات موحّدة بالريال + الحكم والتوصية',
@@ -263,45 +442,129 @@ dash.calc('ads', {
 dash.calc('platforms', {
   inputs: ['ads'],
   title: 'ملخص لكل منصة + الإجمالي',
-  description: 'مجموع الصرف والظهور والنقرات والطلبات والمبيعات لكل منصة، والتكلفة والعائد محسوبين من المجاميع.',
+  description: 'مجموع الصرف والظهور والنقرات والطلبات والمبيعات لكل منصة، والتكلفة والعائد من المجاميع، وحالة الحساب حسب الـ ROAS.',
   fn: (ads) => {
     const r2 = (v) => v == null || !isFinite(v) ? null : Math.round(v * 100) / 100;
+    const all = ads.reduce((s, a) => s + (a.spend || 0), 0);
     const defs = [['tiktok', 'تيك توك'], ['snap', 'سناب شات'], ['meta', 'فيسبوك'], ['total', 'الإجمالي']];
     return defs.map(([key, platform]) => {
       const list = key === 'total' ? ads : ads.filter((a) => a.platform_key === key);
       const sum = (f) => list.reduce((s, a) => s + (a[f] || 0), 0);
       const spend = sum('spend'), impressions = sum('impressions'), clicks = sum('clicks'), purchases = sum('purchases'), revenue = sum('revenue');
+      const roas = spend ? revenue / spend : null;
+      const status = !spend ? '⚪ مفيش صرف' : roas >= 3 ? '🟢 On Track — العائد كويس' : roas >= 1.8 ? '🟡 Needs Attention — محتاج تدخل' : '🔴 Critical — العائد تحت نقطة التعادل';
       return {
-        key, platform, ads: list.length, spend: r2(spend), impressions, clicks, purchases, revenue: r2(revenue),
+        key, platform, ads: list.length, spend: r2(spend), share: r2(all ? spend / all * 100 : null), impressions, clicks, purchases, revenue: r2(revenue),
         ctr: r2(impressions ? clicks / impressions * 100 : null), cpm: r2(impressions ? spend / impressions * 1000 : null),
-        cpc: r2(clicks ? spend / clicks : null), cpa: r2(purchases ? spend / purchases : null), roas: r2(spend ? revenue / spend : null)
+        cpc: r2(clicks ? spend / clicks : null), cpa: r2(purchases ? spend / purchases : null), roas: r2(roas), status
       };
     });
   }
 });
 
-dash.calc('recs', {
+dash.calc('daily', {
+  inputs: ['tiktok_daily', 'snap_daily', 'meta_daily'],
+  title: 'الصرف والطلبات لكل يوم',
+  description: 'لكل يوم في الفترة: صرف كل منصة بالريال (سناب × 3.75)، والإجمالي، والطلبات والمبيعات.',
+  fn: (tiktokDaily, snapDaily, metaDaily) => {
+    const USD_SAR = 3.75;
+    const r2 = (v) => Math.round(v * 100) / 100;
+    const p = dash.params();
+    const by = new Map();
+    const pad = (n) => String(n).padStart(2, '0');
+    if (p.start && p.end) { const [y, m, d] = p.start.split('-').map(Number); for (let i = 0; i < 31; i++) { const t = new Date(y, m - 1, d + i); const s = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); if (s > p.end) break; by.set(s, {date: s, tiktok: 0, snap: 0, meta: 0, purchases: 0, revenue: 0}); } }
+    const get = (date) => { if (!by.has(date)) by.set(date, {date, tiktok: 0, snap: 0, meta: 0, purchases: 0, revenue: 0}); return by.get(date); };
+    for (const r of tiktokDaily || []) { const o = get(r.date); o.tiktok += r.spend; o.purchases += r.purchases; o.revenue += r.revenue; }
+    for (const r of snapDaily || []) { const o = get(r.date); o.snap += r.spend_usd * USD_SAR; o.purchases += r.purchases; o.revenue += r.value_usd * USD_SAR; }
+    for (const r of metaDaily || []) { const o = get(r.date); o.meta += r.spend; o.purchases += r.purchases; o.revenue += r.revenue; }
+    return Array.from(by.values()).sort((a, b) => a.date < b.date ? -1 : 1).map((o) => ({
+      date: o.date, tiktok: r2(o.tiktok), snap: r2(o.snap), meta: r2(o.meta), total: r2(o.tiktok + o.snap + o.meta), purchases: o.purchases, revenue: r2(o.revenue)
+    }));
+  }
+});
+
+dash.calc('bench', {
+  inputs: ['platforms'],
+  title: 'الأرقام مقابل الحدود',
+  description: 'لكل منصة صرفت: CTR وCPM وCPC وCPA وROAS قدّام حدود ثابتة (افتراضات بالريال) والحالة 🟢🟡🔴.',
+  fn: (platforms) => {
+    const T = {
+      ctr: {label: 'CTR %', good: (v) => v > 1, bad: (v) => v < 0.5, target: '🟢 >1% · 🔴 <0.5%', g: 'الإعلانات بتشد الناس', m: 'طبيعي — فيه مساحة تحسين في الـ Hook', b: 'الكريتيف مش بيوقف السكرول'},
+      cpm: {label: 'CPM (ر.س)', good: (v) => v < 15, bad: (v) => v > 30, target: '🟢 <15 · 🔴 >30', g: 'الظهور رخيص', m: 'تكلفة ظهور عادية', b: 'الظهور غالي — الجمهور ضيق أو الإعلان بيخسر المزاد'},
+      cpc: {label: 'CPC (ر.س)', good: (v) => v < 1.5, bad: (v) => v > 3, target: '🟢 <1.5 · 🔴 >3', g: 'النقرة رخيصة', m: 'تكلفة نقرة عادية', b: 'النقرة غالية — CTR واطي أو CPM عالي'},
+      cpa: {label: 'CPA (ر.س)', good: (v) => v < 60, bad: (v) => v > 120, target: '🟢 <60 · 🔴 >120', g: 'تكلفة الطلب ممتازة', m: 'مقبولة — راقب الهامش', b: 'الطلب غالي — شوف صفحة المنتج والعرض'},
+      roas: {label: 'ROAS', good: (v) => v >= 3, bad: (v) => v < 1.8, target: '🟢 ≥3x · 🔴 <1.8x', g: 'مربح — جاهز للـ Scale', m: 'قريب من التعادل — حسّن قبل ما تزوّد', b: 'خسران أو التتبّع ناقص'}
+    };
+    const out = [];
+    for (const p of platforms.filter((x) => x.spend > 0)) {
+      for (const k of ['ctr', 'cpm', 'cpc', 'cpa', 'roas']) {
+        const v = p[k], t = T[k];
+        let status, note;
+        if (v == null) { status = '⚪'; note = k === 'cpa' ? 'مفيش طلبات متسجلة' : 'مفيش داتا'; }
+        else if (t.good(v)) { status = '🟢'; note = t.g; }
+        else if (t.bad(v)) { status = '🔴'; note = t.b; }
+        else { status = '🟡'; note = t.m; }
+        out.push({key: p.key + '-' + k, platform: p.platform, metric: t.label, value: v, target: t.target, status, note});
+      }
+    }
+    return out;
+  }
+});
+
+dash.calc('causes', {
   inputs: ['ads', 'platforms'],
-  title: 'التوصيات',
-  description: 'توصيات مبنية على قواعد ثابتة: منصات بدون صرف، إعلانات Winner أو خسرانة، مشاكل تتبّع القيمة، وأين تركّز الميزانية.',
+  title: 'السبب الحقيقي',
+  description: 'أسباب مستنتجة بقواعد ثابتة من أرقام الإعلانات والمنصات: تتبّع ناقص، كريتيفز بتحرق فلوس، Hook ضعيف، فيديو بيخسر الناس، تكلفة عالية، منصات واقفة.',
   fn: (ads, platforms) => {
     const out = [];
-    const push = (priority, text) => out.push({n: out.length + 1, priority, text});
+    const fmt = (v) => (Math.round(v * 100) / 100).toLocaleString('en-US');
+    const add = (cause, what, fix) => out.push({n: out.length + 1, cause, what, fix});
+    const plats = (list) => Array.from(new Set(list.map((a) => a.platform))).join(' و');
+    const noVal = ads.filter((a) => a.purchases > 0 && !a.revenue);
+    if (noVal.length) add('🔴 تتبّع قيمة الطلب ناقص', noVal.length + ' إعلان جابوا ' + noVal.reduce((s, a) => s + a.purchases, 0) + ' طلب على ' + plats(noVal) + ' بس قيمة الطلب مش متسجلة، فالـ ROAS باين أقل من الحقيقة.', 'خلّي حدث Purchase يبعت value و currency (SAR) من الموقع للبكسل، واختبره بطلب تجريبي.');
+    const burn = ads.filter((a) => a.verdict.startsWith('🔴 أوقف'));
+    if (burn.length) add('🔴 كريتيفز بتصرف بدون بيع', burn.length + ' إعلان صرفوا ' + fmt(burn.reduce((s, a) => s + a.spend, 0)) + ' ر.س بدون ولا طلب.', 'أوقفهم وحوّل الميزانية للإعلانات اللي بتجيب طلبات.');
+    const lose = ads.filter((a) => a.verdict.startsWith('🔴 خسران'));
+    if (lose.length) add('🔴 إعلانات تحت نقطة التعادل', lose.length + ' إعلان بيجيبوا طلبات بس الـ ROAS تحت 1.8x.', 'قلّل ميزانيتهم 30–50% أو جرّب عرض أقوى (باقة/شحن مجاني).');
+    const lowCtr = ads.filter((a) => a.ctr != null && a.ctr < 0.5 && a.impressions > 1000);
+    if (lowCtr.length) add('🟡 Hook ضعيف', lowCtr.length + ' إعلان الـ CTR بتاعهم تحت 0.5% — الناس بتعدّي من غير ما تقف.', 'غيّر أول 3 ثواني: سؤال، مشكلة، أو نتيجة قبل/بعد، ونص كبير على الشاشة.');
+    const lowHold = ads.filter((a) => a.completion != null && a.completion < 2 && a.impressions > 3000);
+    if (lowHold.length) add('🟡 الفيديو بيخسر الناس بسرعة', lowHold.length + ' فيديو أقل من 2% بيكمّلوه للآخر.', 'قصّر الفيديو لـ 15–20 ثانية وحط المنتج والعرض في أول 5 ثواني.');
+    const t = platforms.find((p) => p.key === 'total') || {};
+    if (t.cpa != null && t.cpa > 120) add('🟡 تكلفة الطلب عالية', 'متوسط تكلفة الطلب ' + fmt(t.cpa) + ' ر.س.', 'راجع صفحة المنتج (السعر، الصور، الثقة، الشحن) قبل ما تزوّد الصرف.');
+    for (const p of platforms.filter((x) => x.key !== 'total' && x.spend > 0 && x.cpm > 30)) add('🟡 الظهور غالي على ' + p.platform, 'CPM ‏' + fmt(p.cpm) + ' ر.س.', 'وسّع الجمهور (Broad) وجدد الكريتيف عشان ترفع جودة الإعلان في المزاد.');
+    const idle = platforms.filter((x) => x.key !== 'total' && !x.spend);
+    if (idle.length) add('⚪ منصات واقفة', idle.map((p) => p.platform).join(' و') + ' ماصرفتش في الفترة دي.', 'لو مقصود تمام، غير كده شغّل أحسن كريتيف عندك هناك بميزانية تيست.');
+    if (!out.length) add('🟢 مفيش مشكلة واضحة', 'الأرقام في الحدود الطبيعية.', 'كمّل وراجع بكرة.');
+    return out;
+  }
+});
+
+dash.calc('recs', {
+  inputs: ['ads', 'platforms'],
+  title: 'خطة الأكشن',
+  description: 'أكشنز مرتبة بالأولوية من قواعد ثابتة: وقف الخسرانين، Scale للـ Winners، تصليح التتبّع، توزيع الميزانية، تيستات.',
+  fn: (ads, platforms) => {
+    const out = [];
+    const push = (priority, when, text) => out.push({n: out.length + 1, priority, when, text});
     const fmt = (v) => (Math.round(v * 100) / 100).toLocaleString('en-US');
     const total = platforms.find((p) => p.key === 'total') || {};
     const real = platforms.filter((p) => p.key !== 'total');
-    for (const a of ads.filter((x) => x.verdict.startsWith('🔴 أوقف'))) push('🔥 عاجل', 'أوقف «' + a.ad + '» على ' + a.platform + ': صرف ' + fmt(a.spend) + ' ر.س بدون ولا طلب.');
-    for (const a of ads.filter((x) => x.verdict.startsWith('🔴 خسران'))) push('🔥 عاجل', 'قلّل ميزانية «' + a.ad + '» على ' + a.platform + ': ROAS ' + fmt(a.roas) + 'x تحت نقطة التعادل.');
-    for (const a of ads.filter((x) => x.verdict.startsWith('🟢'))) push('⚡ الأسبوع ده', 'Scale «' + a.ad + '» على ' + a.platform + ' (ROAS ' + fmt(a.roas) + 'x): +20% كل 48 ساعة واعمل منه 2 variant.');
-    for (const a of ads.filter((x) => x.verdict.includes('القيمة'))) push('⚡ الأسبوع ده', '«' + a.ad + '» على ' + a.platform + ' جاب ' + a.purchases + ' طلب بس قيمتهم مش متسجلة — صلّح قيمة الـ Purchase في البكسل عشان الـ ROAS يبقى حقيقي.');
+    if (total.spend > 0 && !total.purchases) push('🔥 عاجل', 'اليوم', 'صرفت ' + fmt(total.spend) + ' ر.س بدون أي طلب متسجل — راجع البكسل وصفحة المنتج قبل ما تصرف أكتر.');
+    const stop = ads.filter((x) => x.verdict.startsWith('🔴 أوقف'));
+    for (const a of stop.slice(0, 5)) push('🔥 عاجل', 'اليوم', 'أوقف «' + a.ad + '» على ' + a.platform + ': صرف ' + fmt(a.spend) + ' ر.س بدون ولا طلب.');
+    if (stop.length > 5) push('🔥 عاجل', 'اليوم', 'وأوقف ' + (stop.length - 5) + ' إعلان تاني بنفس الحالة (شوف تاب الكريتيفز).');
+    for (const a of ads.filter((x) => x.verdict.startsWith('🔴 خسران')).slice(0, 3)) push('🔥 عاجل', 'اليوم', 'قلّل ميزانية «' + a.ad + '» على ' + a.platform + ': ROAS ' + fmt(a.roas) + 'x.');
+    const noVal = ads.filter((x) => x.verdict.includes('القيمة'));
+    if (noVal.length) push('⚡ عالية', 'خلال 3 أيام', 'صلّح قيمة الـ Purchase في البكسل على ' + Array.from(new Set(noVal.map((a) => a.platform))).join(' و') + ' (' + noVal.length + ' إعلان جابوا طلبات من غير قيمة).');
+    for (const a of ads.filter((x) => x.verdict.startsWith('🟢')).slice(0, 5)) push('⚡ عالية', 'خلال 3 أيام', 'Scale «' + a.ad + '» على ' + a.platform + ' (ROAS ' + fmt(a.roas) + 'x): +20% كل 48 ساعة واعمل منه 2 variant.');
     const withSpend = real.filter((p) => p.spend > 0);
-    const best = withSpend.filter((p) => p.roas != null).sort((a, b) => b.roas - a.roas)[0];
-    if (best && withSpend.length > 1) push('📌 متابعة', 'أحسن عائد على ' + best.platform + ' (ROAS ' + fmt(best.roas) + 'x) — حرّك جزء من ميزانية المنصات الأضعف ليها.');
-    for (const p of real.filter((x) => !x.spend)) push('📌 متابعة', p.platform + ' ماصرفش ولا ريال في الفترة دي — لو الحملات متوقفة عن قصد تمام، غير كده شغّل أحسن كريتيف عندك هناك.');
+    const best = withSpend.filter((p) => p.roas != null && p.roas > 0).sort((a, b) => b.roas - a.roas)[0];
+    if (best && withSpend.length > 1) push('📌 متوسطة', 'الأسبوع الجاي', 'أحسن عائد على ' + best.platform + ' (ROAS ' + fmt(best.roas) + 'x) — حرّك جزء من ميزانية المنصات الأضعف ليها.');
+    for (const p of real.filter((x) => !x.spend)) push('📌 متوسطة', 'الأسبوع الجاي', p.platform + ' ماصرفش في الفترة — لو مش مقصود شغّل أحسن كريتيف هناك بميزانية تيست.');
     const lowCtr = ads.filter((a) => a.ctr != null && a.ctr < 0.5 && a.impressions > 1000);
-    if (lowCtr.length) push('💡 تيست', lowCtr.length + ' إعلان CTR بتاعهم تحت 0.5% — جرّب Hook جديد في أول 3 ثواني (سؤال/مشكلة/نتيجة قبل وبعد).');
-    if (total.spend > 0 && !total.purchases) push('🔥 عاجل', 'صرفت ' + fmt(total.spend) + ' ر.س بدون أي طلب متسجل — راجع البكسل وصفحة المنتج قبل ما تصرف أكتر.');
-    if (!out.length) push('📌 متابعة', 'مفيش إشارات قوية في الفترة دي — كمّل وراجع تاني بكرة.');
+    if (lowCtr.length) push('💡 تيست', 'الأسبوع ده', 'جرّب 3 Hooks جديدة (سؤال / مشكلة / قبل وبعد) — ' + lowCtr.length + ' إعلان الـ CTR بتاعهم تحت 0.5%.');
+    if (!out.length) push('📌 متوسطة', 'بكرة', 'مفيش إشارات قوية — كمّل وراجع بكرة.');
     return out;
   }
 });
@@ -317,79 +580,129 @@ dash.calc('recs', {
   });
   kpi('k_spend', 'spend', LG.money); kpi('t_spend', 'spend', LG.money);
   kpi('k_orders', 'purchases', LG.int); kpi('t_orders', 'purchases', LG.int);
-  kpi('k_cpa', 'cpa', LG.money); kpi('k_roas', 'roas', LG.x); kpi('k_rev', 'revenue', LG.money);
+  kpi('k_cpa', 'cpa', LG.money); kpi('t_cpa', 'cpa', LG.money);
+  kpi('k_roas', 'roas', LG.x); kpi('t_roas', 'roas', LG.x);
+  kpi('k_rev', 'revenue', LG.money); kpi('v_state', 'status', (v) => v || '—');
   dash.draw('t_top', (el) => {
-    const d = dash.data('platforms'); LG.unskel(el, d.status);
+    const d = dash.data('platforms');
     if (d.status !== 'ok') { el.textContent = '—'; return; }
     const top = d.data.filter((p) => p.key !== 'total' && p.spend > 0).sort((a, b) => b.spend - a.spend)[0];
-    el.textContent = top ? top.platform : 'مفيش صرف';
+    el.textContent = top ? top.platform + ' (' + LG.money(top.share) + '%)' : 'مفيش صرف';
+  });
+  dash.draw('t_first', (el) => {
+    const d = dash.data('recs');
+    el.textContent = d.status === 'ok' && d.data[0] ? d.data[0].text : '—';
   });
 
-  dash.draw('spendchart', (el) => {
+  const tipFor = (el) => d3.select(el).append('div').attr('class', 'lg-tip').style('display', 'none');
+  const showTip = (tip, el, ev, text, W) => { const [px, py] = d3.pointer(ev, el); tip.style('display', null).text(text); const w = tip.node().offsetWidth; tip.style('left', Math.max(0, Math.min(px - w / 2, W - w)) + 'px').style('top', Math.max(0, py - tip.node().offsetHeight - 10) + 'px'); };
+  const fail = (el, msg) => { const p = document.createElement('p'); p.className = 'lg-err'; p.textContent = msg; el.append(p); };
+
+  // horizontal bars per platform
+  const hbars = (name, field, fmt) => dash.draw(name, (el) => {
     const d = dash.data('platforms');
     el.replaceChildren();
-    if (d.status === 'error') { const p = document.createElement('p'); p.className = 'lg-err'; p.textContent = 'تعذّر تحميل الرسم.'; el.append(p); return; }
+    if (d.status === 'error') return fail(el, 'تعذّر تحميل الرسم.');
     if (d.status !== 'ok') { el.textContent = '—'; return; }
     const rows = d.data.filter((p) => p.key !== 'total');
-    const W = el.clientWidth || 320, rowH = 40, m = {top: 8, right: 8, bottom: 8, left: 8};
+    const W = el.clientWidth || 320, rowH = 40, m = {top: 6, right: 4, bottom: 6, left: 4};
     const H = rows.length * rowH + m.top + m.bottom;
     const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
-      .attr('aria-label', 'الصرف بالريال لكل منصة: ' + rows.map((r) => r.platform + ' ' + LG.money(r.spend)).join('، '));
-    // measure label width
+      .attr('aria-label', rows.map((r) => r.platform + ' ' + fmt(r[field])).join('، '));
     const probe = svg.append('text').style('font-size', 'var(--cds-font-size-caption)');
-    let lw = 0; for (const r of rows) { probe.text(r.platform); lw = Math.max(lw, probe.node().getComputedTextLength()); }
-    let vw = 0; for (const r of rows) { probe.text(LG.money(r.spend)); vw = Math.max(vw, probe.node().getComputedTextLength()); }
+    let lw = 0, vw = 0;
+    for (const r of rows) { probe.text(r.platform); lw = Math.max(lw, probe.node().getComputedTextLength()); probe.text(fmt(r[field])); vw = Math.max(vw, probe.node().getComputedTextLength()); }
     probe.remove();
     const x0 = W - m.right - lw - 10, barMax = Math.max(20, x0 - m.left - vw - 10);
-    const max = d3.max(rows, (r) => r.spend) || 1;
+    const max = d3.max(rows, (r) => r[field] || 0) || 1;
     const x = d3.scaleLinear().domain([0, max]).range([0, barMax]);
-    const tip = d3.select(el).append('div').attr('class', 'lg-tip').style('display', 'none');
+    const tip = tipFor(el);
     const g = svg.selectAll('g.r').data(rows).join('g').attr('class', 'r').attr('transform', (r, i) => 'translate(0,' + (m.top + i * rowH) + ')');
     g.append('text').attr('x', W - m.right).attr('y', rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'start')
       .style('direction', 'rtl').style('fill', 'var(--color-fg)').style('font-size', 'var(--cds-font-size-caption)').text((r) => r.platform);
-    g.append('rect').attr('x', (r) => x0 - x(r.spend || 0)).attr('y', 8).attr('height', rowH - 16).attr('width', (r) => Math.max(0, x(r.spend || 0)))
-      .attr('rx', 3).style('fill', (r, i) => dash.colors[i % dash.colors.length])
-      .on('pointermove', (ev, r) => { const [px, py] = d3.pointer(ev, el); tip.style('display', null).style('left', Math.max(0, Math.min(px - 60, W - 140)) + 'px').style('top', (py - 44) + 'px')
-        .text(r.platform + ': ' + LG.money(r.spend) + ' ر.س · ' + LG.int(r.purchases) + ' طلب'); })
+    g.append('rect').attr('x', (r) => x0 - x(r[field] || 0)).attr('y', 8).attr('height', rowH - 16).attr('width', (r) => Math.max(0, x(r[field] || 0)))
+      .attr('rx', 3).style('fill', (r) => dash.colors[['tiktok', 'snap', 'meta'].indexOf(r.key) % dash.colors.length])
+      .on('pointermove', (ev, r) => showTip(tip, el, ev, r.platform + '\nالصرف: ' + LG.money(r.spend) + ' ر.س\nالطلبات: ' + LG.int(r.purchases) + '\nROAS: ' + LG.x(r.roas), W))
       .on('pointerleave', () => tip.style('display', 'none'));
-    g.append('text').attr('x', (r) => x0 - x(r.spend || 0) - 6).attr('y', rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end')
-      .style('direction', 'ltr').style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)').text((r) => LG.money(r.spend));
+    g.append('text').attr('x', (r) => x0 - x(r[field] || 0) - 6).attr('y', rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end')
+      .style('direction', 'ltr').style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)').text((r) => fmt(r[field]));
   });
+  hbars('spendchart', 'spend', LG.money);
+  hbars('roaschart', 'roas', LG.x);
 
-  dash.draw('recs', (el) => {
-    const d = dash.data('recs');
+  // daily stacked bars
+  dash.draw('dailychart', (el) => {
+    const d = dash.data('daily');
     el.replaceChildren();
-    if (d.status === 'error') { const li = document.createElement('li'); li.className = 'lg-err'; li.textContent = 'تعذّر حساب التوصيات.'; el.append(li); return; }
-    if (d.status !== 'ok') { const li = document.createElement('li'); li.className = 'lg-empty'; li.textContent = '—'; el.append(li); return; }
-    for (const [i, r] of d.data.entries()) {
-      const li = document.createElement('li');
-      li.setAttribute('data-source', 'recs'); li.setAttribute('data-field', 'text'); li.setAttribute('data-row', String(i));
-      const b = document.createElement('b'); b.textContent = r.priority + ' — ';
-      li.append(b, document.createTextNode(r.text)); el.append(li);
-    }
+    if (d.status === 'error') return fail(el, 'تعذّر تحميل الداتا اليومية.');
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const rows = d.data;
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'lg-empty'; p.textContent = 'مفيش صرف في الفترة دي.'; el.append(p); return; }
+    const keys = ['tiktok', 'snap', 'meta'], names = {tiktok: 'تيك توك', snap: 'سناب شات', meta: 'فيسبوك'};
+    const W = el.clientWidth || 320, H = 240;
+    const max = d3.max(rows, (r) => r.total) || 1;
+    const y = d3.scaleLinear().domain([0, max * 1.12]).nice().range([H - 28, 18]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'الصرف اليومي بالريال: ' + rows.map((r) => r.date.slice(5) + ' ' + LG.money(r.total)).join('، '));
+    const yAxis = d3.axisLeft(y).ticks(4).tickFormat(d3.format('~s'));
+    const ga = svg.append('g').attr('class', 'axis');
+    ga.call(yAxis);
+    let yw = 0; ga.selectAll('text').each(function(){ yw = Math.max(yw, this.getComputedTextLength()); });
+    const ml = yw + 10, mr = 6;
+    ga.attr('transform', 'translate(' + ml + ',0)');
+    svg.append('g').attr('class', 'grid').attr('transform', 'translate(' + ml + ',0)').call(d3.axisLeft(y).ticks(4).tickSize(-(W - ml - mr)).tickFormat(''));
+    const x = d3.scaleBand().domain(rows.map((r) => r.date)).range([ml, W - mr]).padding(0.25);
+    const step = Math.ceil(rows.length / Math.max(1, Math.floor((W - ml) / 46)));
+    const fmtD = (s) => { const [, m, dd] = s.split('-'); return Number(dd) + '/' + Number(m); };
+    svg.append('g').attr('class', 'axis').attr('transform', 'translate(0,' + (H - 28) + ')')
+      .call(d3.axisBottom(x).tickValues(rows.map((r) => r.date).filter((_, i) => i % step === 0)).tickFormat(fmtD).tickSizeOuter(0));
+    const stack = d3.stack().keys(keys)(rows);
+    const tip = tipFor(el);
+    svg.append('g').selectAll('g').data(stack).join('g').style('fill', (s, i) => dash.colors[i % dash.colors.length])
+      .selectAll('rect').data((s) => s).join('rect')
+      .attr('x', (p) => x(p.data.date)).attr('width', x.bandwidth()).attr('y', (p) => y(p[1])).attr('height', (p) => Math.max(0, y(p[0]) - y(p[1])));
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.date)).attr('width', x.bandwidth()).attr('y', 18).attr('height', H - 46).style('fill', 'transparent')
+      .on('pointermove', (ev, r) => showTip(tip, el, ev, fmtD(r.date) + '\n' + keys.map((k) => names[k] + ': ' + LG.money(r[k])).join('\n') + '\nالإجمالي: ' + LG.money(r.total) + ' ر.س\nالطلبات: ' + LG.int(r.purchases), W))
+      .on('pointerleave', () => tip.style('display', 'none'));
+    if (x.bandwidth() >= 14) svg.append('g').selectAll('text').data(rows.filter((r) => r.purchases > 0)).join('text')
+      .attr('x', (r) => x(r.date) + x.bandwidth() / 2).attr('y', (r) => y(r.total) - 4).attr('text-anchor', 'middle')
+      .style('fill', 'var(--color-fg)').style('font-size', 'var(--cds-font-size-caption)').text((r) => r.purchases);
   });
 
-  const cell = (tr, v, cls) => { const td = document.createElement('td'); td.textContent = v; if (cls) td.className = cls; tr.append(td); };
+  const cell = (tr, v, cls) => { const td = document.createElement('td'); td.textContent = v == null ? '—' : v; if (cls) td.className = cls; tr.append(td); };
+  const msgRow = (tb, cols, d, empty) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = cols;
+    td.textContent = d.status === 'error' ? 'تعذّر التحميل' : (d.status === 'ok' ? empty : '—'); td.className = d.status === 'error' ? 'lg-err' : 'lg-empty'; tr.append(td); tb.append(tr); };
 
   dash.draw('ptable', (tb) => {
-    const d = dash.data('platforms');
-    tb.replaceChildren();
-    if (d.status !== 'ok') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 10; td.textContent = d.status === 'error' ? 'تعذّر التحميل' : '—'; td.className = d.status === 'error' ? 'lg-err' : 'lg-empty'; tr.append(td); tb.append(tr); return; }
+    const d = dash.data('platforms'); tb.replaceChildren();
+    if (d.status !== 'ok') return msgRow(tb, 11, d, '');
     for (const p of d.data) {
       const tr = document.createElement('tr'); tr.dataset.key = p.key; if (p.key === 'total') tr.className = 'lg-total';
-      cell(tr, p.platform); cell(tr, LG.money(p.spend)); cell(tr, LG.int(p.impressions)); cell(tr, LG.int(p.clicks)); cell(tr, LG.pct(p.ctr));
+      cell(tr, p.platform); cell(tr, LG.money(p.spend)); cell(tr, LG.pct(p.share)); cell(tr, LG.int(p.impressions)); cell(tr, LG.int(p.clicks)); cell(tr, LG.pct(p.ctr));
       cell(tr, LG.money(p.cpm)); cell(tr, LG.money(p.cpc)); cell(tr, LG.int(p.purchases)); cell(tr, LG.money(p.cpa)); cell(tr, LG.x(p.roas));
       tb.append(tr);
     }
   });
 
+  dash.draw('btable', (tb) => {
+    const d = dash.data('bench'); tb.replaceChildren();
+    if (d.status !== 'ok' || !d.data.length) return msgRow(tb, 6, d, 'مفيش صرف في الفترة دي.');
+    for (const b of d.data) {
+      const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(b.key);
+      cell(tr, b.platform); cell(tr, b.metric); cell(tr, b.metric === 'ROAS' ? LG.x(b.value) : LG.money(b.value)); cell(tr, b.target); cell(tr, b.status); cell(tr, b.note, 'lg-wrap');
+      tb.append(tr);
+    }
+  });
+
+  const filtered = () => { const d = dash.data('ads'); return d.status === 'ok' ? d.data.filter((a) => !LG.pf || a.platform_key === LG.pf) : []; };
+
   dash.draw('atable', (tb) => {
-    const d = dash.data('ads');
-    tb.replaceChildren();
-    if (d.status !== 'ok' || !d.data.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 9; td.textContent = d.status === 'error' ? 'تعذّر التحميل' : (d.status === 'ok' ? 'مفيش إعلانات صرفت في الفترة دي' : '—'); td.className = d.status === 'error' ? 'lg-err' : 'lg-empty'; tr.append(td); tb.append(tr); return; }
-    for (const a of d.data) {
+    const d = dash.data('ads'); tb.replaceChildren();
+    const list = filtered();
+    if (d.status !== 'ok' || !list.length) return msgRow(tb, 10, d, 'مفيش إعلانات صرفت في الفترة دي.');
+    for (const a of list) {
       const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(a.key);
-      cell(tr, a.platform); cell(tr, a.ad, 'lg-wrap'); cell(tr, LG.money(a.spend)); cell(tr, LG.pct(a.ctr)); cell(tr, LG.int(a.purchases));
+      cell(tr, a.platform); cell(tr, a.ad, 'lg-wrap'); cell(tr, LG.money(a.spend)); cell(tr, LG.pct(a.ctr)); cell(tr, LG.pct(a.completion)); cell(tr, LG.int(a.purchases));
       cell(tr, LG.money(a.cpa)); cell(tr, LG.x(a.roas)); cell(tr, a.verdict); cell(tr, a.action, 'lg-wrap');
       tb.append(tr);
     }
@@ -398,10 +711,11 @@ dash.calc('recs', {
   dash.draw('cards', (el) => {
     const d = dash.data('ads');
     el.replaceChildren();
-    if (d.status === 'error') { const p = document.createElement('p'); p.className = 'lg-err'; p.textContent = 'تعذّر تحميل الإعلانات.'; el.append(p); return; }
+    if (d.status === 'error') return fail(el, 'تعذّر تحميل الإعلانات.');
     if (d.status !== 'ok') { el.textContent = '—'; return; }
-    if (!d.data.length) { const p = document.createElement('p'); p.className = 'lg-empty'; p.textContent = 'مفيش إعلانات صرفت في الفترة دي.'; el.append(p); return; }
-    d.data.forEach((a, i) => {
+    const list = filtered().filter((a) => a.spend >= 30).slice(0, 12);
+    if (!list.length) { const p = document.createElement('p'); p.className = 'lg-empty'; p.textContent = 'مفيش إعلانات صرفت 30 ر.س أو أكتر في الفترة دي.'; el.append(p); return; }
+    list.forEach((a, i) => {
       const c = document.createElement('article'); c.className = 'lg-card lg-cr';
       const h = document.createElement('h3'); h.textContent = '#' + (i + 1) + ' — ' + a.ad;
       const meta = document.createElement('div'); meta.className = 'lg-meta'; meta.textContent = a.platform + ' · ' + a.format + (a.campaign ? ' · ' + a.campaign : '');
@@ -410,20 +724,31 @@ dash.calc('recs', {
       const row = (label, field, v) => { const tr = document.createElement('tr'); const th = document.createElement('th'); th.textContent = label; const td = document.createElement('td');
         td.textContent = v; td.setAttribute('data-source', 'ads'); td.setAttribute('data-field', field); td.setAttribute('data-where', where); tr.append(th, td); tb.append(tr); };
       row('الصرف (ر.س)', 'spend', LG.money(a.spend));
-      row('الظهور', 'impressions', LG.int(a.impressions));
       row('CTR %', 'ctr', LG.pct(a.ctr));
       row('CPM (ر.س)', 'cpm', LG.money(a.cpm));
+      if (a.completion != null) row('اكتمال الفيديو %', 'completion', LG.pct(a.completion));
       row('الطلبات', 'purchases', LG.int(a.purchases));
       row('CPA (ر.س)', 'cpa', LG.money(a.cpa));
       row('ROAS', 'roas', LG.x(a.roas));
-      if (a.completion != null) row('اكتمال الفيديو %', 'completion', LG.pct(a.completion));
       t.append(tb);
-      const v = document.createElement('div'); v.className = 'lg-verdict'; v.textContent = a.verdict;
+      const v = document.createElement('div'); v.className = 'lg-vd'; v.textContent = a.verdict;
       v.setAttribute('data-source', 'ads'); v.setAttribute('data-field', 'verdict'); v.setAttribute('data-where', where);
       const act = document.createElement('div'); act.className = 'lg-act'; act.textContent = a.action;
       act.setAttribute('data-source', 'ads'); act.setAttribute('data-field', 'action'); act.setAttribute('data-where', where);
       c.append(h, meta, t, v, act); el.append(c);
     });
+  });
+
+  dash.draw('ctable', (tb) => {
+    const d = dash.data('causes'); tb.replaceChildren();
+    if (d.status !== 'ok') return msgRow(tb, 3, d, '');
+    for (const c of d.data) { const tr = document.createElement('tr'); tr.dataset.key = String(c.n); cell(tr, c.cause, 'lg-wrap'); cell(tr, c.what, 'lg-wrap'); cell(tr, c.fix, 'lg-wrap'); tb.append(tr); }
+  });
+
+  dash.draw('rtable', (tb) => {
+    const d = dash.data('recs'); tb.replaceChildren();
+    if (d.status !== 'ok') return msgRow(tb, 4, d, '');
+    for (const r of d.data) { const tr = document.createElement('tr'); tr.dataset.key = String(r.n); cell(tr, r.n); cell(tr, r.text, 'lg-wrap'); cell(tr, r.priority); cell(tr, r.when); tb.append(tr); }
   });
 })();
 </script>

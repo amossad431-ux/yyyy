@@ -1,0 +1,1 @@
+{"title": "سناب شات — أسماء الإعلانات", "description": "اسم وحالة كل إعلان في حساب سناب ligant prepay USD.", "source": {"kind": "call", "connector": "Snapchat MCP", "tool": "snap_ads_ad_account_get_ads", "args": {"ad_account_id": "712e017b-4c4c-4b49-93cb-869823b8ea1f", "return_fields": ["id", "name", "status", "type"], "limit": 250}}}

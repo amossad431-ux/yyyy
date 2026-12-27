@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>أشكال داشبورد الإعلانات</title>
+<meta name="claude:search" content="Four interactive ad dashboard layouts in Arabic for Meta, Snapchat and TikTok, shown on the same sample data so they can be compared: overview, ads manager table, platform face-off and decision board. Each shows spend, revenue, ROAS, cost per sale and recommended actions, with a period switch, platform filter and target cost input.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--navy:light-dark(#0b1f4b,#0d2050);--bg:light-dark(#fff,#070f26);--panel:light-dark(#fff,#0f1a38);--soft:light-dark(#f1f3f8,#16234a);--line:light-dark(#d9deea,#26345e);--ink:light-dark(#0b1531,#eef1fa);--mut:light-dark(#55607c,#a3aeca);--hot:#e0115f;
+--meta:light-dark(#257de0,#338ced);--snap:light-dark(#f2a600,#d28e05);--tt:light-dark(#d81b72,#e24d8b);--rev:light-dark(#6a4ce2,#9887ef);--btn:light-dark(#0b1f4b,#3a5cc0);--good:#0aac23;--warn:#fbb315;--ser:#f18a59;--crit:#dc3c3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Alexandria,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3.6vw,38px);line-height:1.25;font-weight:700}h2{font-size:19px;line-height:1.35;font-weight:600}h3{font-size:15px;font-weight:600}
+.w{padding-inline:max(16px,calc((100% - 1240px)/2))}
+header{background:var(--navy);color:#fff;padding-top:14px}
+.top{display:flex;gap:6px 18px;flex-wrap:wrap;justify-content:space-between;align-items:baseline;padding-bottom:12px}.top b{font-size:17px}.top span{font-size:13px;color:#c3cdea}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:1 0 auto;min-height:52px;padding:8px 18px;color:#d5ddf3;text-decoration:none;border-radius:8px 8px 0 0;font-weight:500;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);font-weight:700}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding-block:14px;border-bottom:1px solid var(--line)}
+.seg{display:flex;background:var(--soft);border-radius:8px;padding:3px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.seg button{min-height:40px;padding:0 13px;border-radius:6px;font-size:14px}.seg button[aria-pressed=true]{background:var(--btn);color:#fff;font-weight:600}
+.bar label{display:flex;align-items:center;gap:8px;font-size:14px}input{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit;padding:0 10px}
+#cpa{width:84px}
+main{padding-block:24px 56px;display:grid;gap:26px}
+main>*,.g>*{min-width:0}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:7px;flex:none}
+.mut{color:var(--mut);font-size:13px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line)}
+.kpi>div{padding:16px;border-inline-start:1px solid var(--line)}.kpi>div:first-child{border:0;padding-inline-start:0}
+.kpi b{display:block;font-size:clamp(24px,3vw,34px);line-height:1.3;font-weight:600}.kpi small{font-size:13px;color:var(--mut)}
+.g{display:grid;gap:26px}.g2{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+svg{display:block;width:100%;direction:ltr;touch-action:pan-y}svg text{font:12.5px Alexandria,Tahoma,sans-serif;fill:var(--mut)}
+.leg{display:flex;gap:16px;font-size:13px;margin-block:6px 10px;flex-wrap:wrap}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:11px 10px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:500;color:var(--mut);font-size:13px}td{font-variant-numeric:tabular-nums}
+th button{min-height:36px;font-size:13px}th button[aria-pressed=true]{color:var(--ink);font-weight:700}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:var(--soft);border-radius:6px;padding:3px 9px;white-space:nowrap}.tag svg{width:13px;height:13px}
+.ok{min-height:44px;padding:0 16px;border-radius:8px;background:var(--btn);color:#fff;font-size:14px;font-weight:600;border:1px solid transparent}.ok[aria-pressed=true]{background:none;color:var(--ink);border-color:var(--good)}
+.todo{display:grid}.todo>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:13px 0;border-bottom:1px solid var(--line);align-items:start}
+.track{height:12px;background:var(--soft);border-radius:4px}.track{position:relative}.track u{position:absolute;top:-5px;bottom:-5px;border-inline-start:2px dashed var(--ink)}.track i{display:block;height:100%;border-radius:4px}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr) 78px;gap:10px;align-items:center;font-size:13px;padding:5px 0}.row span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+/* manager */
+.mgr{border:1px solid var(--line);border-radius:10px;overflow:clip}.mgr .h{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--soft)}
+.mgr tfoot td{font-weight:700;background:var(--soft)}.mgr tr.x td{background:var(--soft);white-space:normal}.mgr td:first-child,.mgr th:first-child{padding-inline-start:16px}
+.nm{font-weight:600;text-align:start;min-height:40px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+.xp{display:grid;gap:12px;position:sticky;inset-inline-start:16px;width:min(100%,calc(100vw - 66px))}.fun{display:flex;gap:4px;align-items:stretch;overflow-x:auto}.fun div{flex:1 0 92px;padding:8px 10px;background:var(--panel);border-radius:6px;font-size:13px}.fun b{display:block;font-size:17px}.fun .bad{box-shadow:inset 0 0 0 2px var(--crit)}
+/* face-off */
+.pf{border:1px solid var(--line);border-radius:12px;overflow:clip;display:flex;flex-direction:column}.pf .hd{padding:16px 18px;color:#fff}.pf .hd.s{color:#191200}.pf .hd b{font-size:32px;font-weight:700;display:block;line-height:1.3}.pf .bd{padding:16px 18px;display:grid;gap:16px;align-content:start;flex:1}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo b{display:block;font-size:20px;font-weight:600}
+.split{display:flex;gap:2px;height:28px}.split i{border-radius:4px;font-style:normal;font-size:13px;font-weight:600;padding:3px 8px;overflow:clip;white-space:nowrap}
+/* board */
+.brd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}.col{background:var(--soft);border-radius:12px;padding:14px;display:grid;gap:10px}.col header{all:unset;display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
+.cd{background:var(--panel);border-radius:9px;padding:14px;display:grid;gap:9px}.cd.done{opacity:.62}.cd .big{font-size:22px;font-weight:700}
+.sum{background:var(--navy);color:#fff;border-radius:12px;padding:22px;display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:20px;align-items:end}.sum b{display:block;font-size:26px;line-height:1.3}.sum small{font-size:13px;color:#c3cdea}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 11px;border-radius:7px;display:none;z-index:9;max-width:230px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:500}
+@media(max-width:1000px){.brd{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.g3{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(3,minmax(0,1fr))}.sum>:first-child{grid-column:1/-1}}
+@media(max-width:620px){.kpi{grid-template-columns:1fr 1fr}.kpi>div:nth-child(odd){border-inline-start:0;padding-inline-start:0}.kpi>div:nth-child(n+3){border-top:1px solid var(--line)}.brd{grid-template-columns:minmax(0,1fr)}.sum{gap:16px 10px;padding:18px}.sum b{font-size:21px}
+.scroll .name{position:sticky;inset-inline-start:0;background:var(--bg);white-space:normal;min-width:140px;max-width:140px}.seg button{padding:0 10px}}
+</style></head><body>
+<header class="w"><div class="top"><b>أشكال داشبورد الإعلانات</b><span>أرقام تجريبية للمقارنة بين الأشكال، بالريال السعودي</span></div>
+<nav aria-label="أشكال الداشبورد"><a href="#overview">أ. نظرة عامة</a><a href="#manager">ب. مدير الإعلانات</a><a href="#platforms">ج. مواجهة المنصات</a><a href="#decisions">د. لوحة القرارات</a></nav></header>
+<div class="bar w"><div class="seg" id="per" role="group" aria-label="الفترة"></div><div class="seg" id="plt" role="group" aria-label="المنصة"></div><label for="cpa">تكلفة البيعة المستهدفة <input id="cpa" type="number" min="1" max="9999" inputmode="numeric"></label></div>
+<main class="w" id="m"></main><div id="tip"></div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const P={meta:['ميتا','--meta'],snap:['سناب','--snap'],tt:['تيك توك','--tt']};
+// p,name,daily spend,cpm,ctr,lpv,atc,ic,pur,aov,hook,hold,last-3-day efficiency,days live
+const C=[['meta','مجموعة الشتاء | توسيع',620,22,.019,.82,.11,.62,.58,214,33,14,1.05,60],['meta','ريتارجتنج السلة',180,38,.026,.85,.16,.7,.62,232,38,19,1,60],['meta','جمهور واسع | فيديو UGC',410,19,.017,.52,.09,.58,.52,205,31,13,1,60],
+['snap','عرض نهاية السنة',480,9,.011,.74,.085,.55,.5,188,29,12,.55,60],['snap','كولكشن الهدايا',290,8,.009,.7,.09,.52,.26,196,27,11,1,60],['snap','ستوري | جمهور مشابه',150,7,.004,.66,.05,.4,.4,180,14,6,1,60],
+['tt','سبارك | تجربة عميل',540,12,.014,.71,.08,.6,.55,199,36,15,1.08,60],['tt','قبل وبعد',330,11,.01,.7,.075,.5,.5,192,16,12,1,60],['tt','فيديو المؤسس',210,12,.012,.72,.08,.52,.5,201,34,6,1,60],['tt','اختبار صور جديدة',45,13,.009,.7,.07,.5,.5,195,25,10,1,2]];
+const K=['spend','imp','clk','lpv','atc','ic','pur','rev'];
+const camps=C.map((c,i)=>{const [p,n,sp,cpm,ctr,lp,at,ic,pu,aov,hook,hold,eff,live]=c,cum=[0,0,0,0,0,0,0],d=[];
+ for(let t=0;t<60;t++){const on=t>=60-live,v=on?1+.13*Math.sin(t*1.7+i*2.1)+.09*Math.sin(t*.9+i):0,g=.82+.18*t/59,s=Math.round(sp*v*g),e=(t>=57?eff:1)*(.93+.07*t/59),f=[s/cpm*1000];
+  for(const r of [ctr,lp,at,ic,pu*e])f.push(f[f.length-1]*r);
+  const r=f.map((x,j)=>{const a=Math.round(cum[j]);cum[j]+=x;return Math.round(cum[j])-a});
+  d.push({spend:s,imp:r[0],clk:r[1],lpv:r[2],atc:r[3],ic:r[4],pur:r[5],rev:Math.round(r[5]*aov*(1+.05*Math.sin(t+i)))})}
+ return{id:i,p,n,hook,hold,d}});
+const sum=a=>a.reduce((o,x)=>{for(const k of K)o[k]+=x[k];return o},Object.fromEntries(K.map(k=>[k,0])));
+const nf=x=>Math.round(x).toLocaleString('en-US'),rx=(a,b)=>b?(a/b).toFixed(2)+'x':'–',cp=o=>o.pur?nf(o.spend/o.pur):'–',pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+const S={days:14,plt:'all',cpa:60,sort:'spend',dir:-1,open:4,done:[],q:''};
+const col=p=>`var(${P[p][1]})`,dot=p=>`<i class="dot" style="background:${col(p)}"></i>`;
+const day=i=>{const d=new Date();d.setDate(d.getDate()-60+i);return d.getDate()+'/'+(d.getMonth()+1)};
+// Decision rules, in order. Percent limits are starting points to tune per store.
+const A={scale:['زوّد','--good','M7 12V2M3 6l4-4 4 4'],fix:['صلّح','--ser','M7 2v6M7 11v1'],iter:['عدّل الكرييتف','--warn','M2 7a5 5 0 1 1 2 4M2 12V9h3'],kill:['أوقف','--crit','M3 3l8 8M11 3l-8 8'],keep:['سيبها','--ink','M2 7l3 4 7-8'],wait:['استنى','--mut','M7 3v5l3 2']};
+function judge(c){const t=c.t,T=S.cpa,l3=sum(c.d.slice(-3)),x=t.pur?t.spend/t.pur:Infinity,x3=l3.pur?l3.spend/l3.pur:Infinity,b=Math.round(l3.spend/3);
+ if(!t.pur&&t.spend>=2.5*T)return['kill',`صرفت ${nf(t.spend)} من غير ولا بيعة`,'أوقفها وانقل ميزانيتها'];
+ if(t.spend<3*T&&t.pur<5)return['wait',`لسه ناقص ${nf(3*T-t.spend)} ريال صرف قبل الحكم`,'ما تلمسهاش'];
+ if(x<=T)return x3<=T?['scale',`البيعة بـ ${nf(x)} وثابتة آخر 3 أيام`,`الميزانية اليومية من ${nf(b)} لـ ${nf(b*1.2)}`]:['keep',`المتوسط ${nf(x)} بس آخر 3 أيام ${isFinite(x3)?nf(x3):'بدون بيع'}`,'ثبّت الميزانية وراجع بعد يومين'];
+ if(x>=3*T)return['kill',`البيعة بـ ${nf(x)}، ${(x/T).toFixed(1)} ضعف الهدف`,'أوقفها وانقل ميزانيتها'];
+ if(t.lpv/t.clk<.6)return['fix',`${pc(t.clk-t.lpv,t.clk)} من الضغطات ما وصلتش للصفحة`,'راجع سرعة الصفحة ورابط الإعلان'];
+ if(t.pur/t.ic<.35)return['fix',`${pc(t.ic-t.pur,t.ic)} بيسيبوا في الدفع`,'راجع الشحن وطرق الدفع'];
+ if(c.hook<20)return['iter',`${c.hook}% بس بيكمّلوا أول 3 ثواني`,'جرّب 3 بدايات جديدة لنفس الفيديو'];
+ if(c.hold<9)return['iter',`البداية ${c.hook}% بس بيكمّل ${c.hold}% للآخر`,'غيّر نص الفيديو وسيب البداية'];
+ return['keep',`البيعة بـ ${nf(x)}، أعلى من الهدف بـ ${nf(x-T)}`,'ثبّت الميزانية وراجع بعد 3 أيام']}
+const tag=k=>`<span class="tag"><svg viewBox="0 0 14 14" fill="none" stroke="var(${A[k][1]})" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${A[k][2]}"/></svg>${A[k][0]}</span>`;
+const okb=c=>`<button class="ok" data-ok="${c.id}" aria-pressed="${S.done.includes(c.id)}">${S.done.includes(c.id)?'تم الاعتماد':'اعتمد'}</button>`;
+function data(all){const L=camps.filter(c=>all||S.plt=='all'||c.p==S.plt).map(c=>{const o={...c,t:sum(c.d.slice(-S.days)),v:sum(c.d.slice(-2*S.days,-S.days))};o.j=judge(o);return o});
+ return{L,t:sum(L.map(c=>c.t)),v:sum(L.map(c=>c.v)),days:Array.from({length:S.days},(_,i)=>({l:day(60-S.days+i),...sum(L.map(c=>c.d[60-S.days+i]))}))}}
+const dl=(a,b,up)=>{if(!b||!isFinite(a/b))return'';const r=Math.round((a/b-1)*100);return`<small>${r>0?'▲':r<0?'▼':''} ${Math.abs(r)}% ${r==0?'':up==null?'':(r>0)==up?'أحسن':'أسوأ'} عن الفترة السابقة</small>`};
+const kpi=(D)=>{const{t,v}=D;return`<div class="kpi"><div>الصرف<b>${nf(t.spend)}</b>${dl(t.spend,v.spend)}</div><div>العائد<b>${nf(t.rev)}</b>${dl(t.rev,v.rev,true)}</div><div>العائد على الصرف<b dir="ltr" style="text-align:right">${rx(t.rev,t.spend)}</b>${dl(t.rev/t.spend,v.rev/v.spend,true)}</div><div>تكلفة البيعة<b>${cp(t)}</b>${dl(t.spend/t.pur,v.spend/v.pur,false)}</div></div>`};
+const pri={kill:0,fix:1,scale:2,iter:3,keep:4,wait:5},byPri=L=>[...L].sort((a,b)=>pri[a.j[0]]-pri[b.j[0]]||b.t.spend-a.t.spend);
+const step=[['imp','ظهور'],['clk','ضغطة'],['lpv','زيارة صفحة'],['atc','سلة'],['ic','بدء دفع'],['pur','بيعة']];
+let charts=[];
+const chart=(rows,ser,h,axis)=>{charts.push({rows,ser,h,axis});return`<svg data-c="${charts.length-1}" height="${h}" role="img" aria-label="${ser.map(s=>s[1]).join(' و')} يوميًا"></svg>`};
+function drawC(el){const c=charts[el.dataset.c],W=el.clientWidth,H=c.h;if(!W||!c.rows.length)return;const pl=c.axis?46:4,pr=c.axis?12:6,pb=c.axis?24:4,pt=8,mx=Math.max(1,...c.rows.flatMap(r=>c.ser.map(s=>r[s[0]])));
+ const pw=10**Math.floor(Math.log10(mx)),st=[.5,1,2,5].map(k=>k*pw).find(k=>mx/k<=4)||pw*5,top=c.axis?Math.ceil(mx/st)*st:mx;
+ const X=i=>pl+i*(W-pl-pr)/Math.max(1,c.rows.length-1),Y=v=>pt+(H-pt-pb)*(1-v/top);let s='';
+ if(c.axis){for(let v=0;v<=top;v+=st)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end">${top>=10000?(v?v/1000+'K':0):nf(v)}</text>`;
+  const n=Math.ceil(c.rows.length/(W/80));c.rows.forEach((r,i)=>{if((c.rows.length-1-i)%n==0&&X(i)>pl+8)s+=`<text x="${X(i)}" y="${H-5}" text-anchor="${i==c.rows.length-1?'end':'middle'}">${r.l}</text>`})}
+ for(const [k,,cl,ar] of c.ser){const pts=c.rows.map((r,i)=>X(i).toFixed(1)+','+Y(r[k]).toFixed(1));if(ar)s+=`<path d="M${X(0)},${Y(0)}L${pts.join('L')}L${X(c.rows.length-1)},${Y(0)}Z" fill="${cl}" opacity=".1"/>`;s+=`<path d="M${pts.join('L')}" fill="none" stroke="${cl}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(c.rows.length-1)}" cy="${Y(c.rows.at(-1)[k])}" r="4.5" fill="${cl}" stroke="var(--panel)" stroke-width="2"/>`}
+ el.innerHTML=s+`<line class="ch" y1="${pt}" y2="${H-pb}" stroke="var(--mut)" visibility="hidden"/>`;
+ el.onpointermove=e=>{const b=el.getBoundingClientRect(),i=Math.max(0,Math.min(c.rows.length-1,Math.round((e.clientX-b.left-pl)/((W-pl-pr)/Math.max(1,c.rows.length-1))))),r=c.rows[i],l=$('.ch',el),T=$('#tip');l.setAttribute('x1',X(i));l.setAttribute('x2',X(i));l.setAttribute('visibility','visible');T.innerHTML=`<b>${r.l}</b><br>الصرف ${nf(r.spend)}<br>العائد ${nf(r.rev)}<br>تكلفة البيعة ${cp(r)}`;T.style.display='block';const x=e.clientX+14;T.style.left=Math.min(x,innerWidth-T.offsetWidth-8)+'px';T.style.top=Math.max(8,e.clientY-90)+'px'};
+ el.onpointerleave=()=>{$('#tip').style.display='none';$('.ch',el)?.setAttribute('visibility','hidden')}}
+const V={
+overview(){const D=data(),{t,L}=D,ps=Object.keys(P).filter(p=>S.plt=='all'||p==S.plt).map(p=>({p,...sum(L.filter(c=>c.p==p).map(c=>c.t))})),mx=Math.max(...ps.map(o=>o.spend/(o.pur||1)),S.cpa);
+ return`<h1>كل ريال صرفناه رجّع ${(t.rev/t.spend).toFixed(2)} ريال، والبيعة وقفت بـ ${cp(t)}</h1>${kpi(D)}
+<div class="g g2"><section><h2>الصرف والعائد يوميًا</h2><div class="leg"><span><i class="dot" style="background:var(--rev)"></i>العائد</span><span><i class="dot" style="background:var(--mut)"></i>الصرف</span></div>${chart(D.days,[['rev','العائد','var(--rev)',1],['spend','الصرف','var(--mut)']],290,1)}
+<details><summary>الأرقام اليومية في جدول</summary><div class="scroll"><table><tr><th>اليوم<th>الصرف<th>العائد<th>المبيعات<th>تكلفة البيعة</tr>${D.days.map(r=>`<tr><td>${r.l}<td>${nf(r.spend)}<td>${nf(r.rev)}<td>${r.pur}<td>${cp(r)}</tr>`).join('')}</table></div></details></section>
+<section><h2>أهم الأكشنز النهارده</h2><div class="todo">${byPri(L).filter(c=>!['keep','wait'].includes(c.j[0])).slice(0,4).map(c=>`<div>${tag(c.j[0])}<div><h3>${c.n}</h3><p class="mut">${c.j[1]}</p><p style="font-size:14px">${c.j[2]}</p></div></div>`).join('')}</div></section></div>
+<section><h2>تكلفة البيعة لكل منصة، والخط المتقطع هو الهدف (${S.cpa})</h2><div style="margin-top:10px">${ps.map(o=>`<div class="row"><span>${dot(o.p)}${P[o.p][0]}</span><div class="track"><i style="width:${(o.pur?o.spend/o.pur:0)/mx*100}%;background:${col(o.p)}"></i><u style="inset-inline-start:${S.cpa/mx*100}%"></u></div><span>${cp(o)}</span></div>`).join('')}</div></section>
+<section><h2>الحملات</h2><div class="scroll"><table><tr><th class="name">الحملة<th>الصرف<th>العائد<th>ROAS<th>تكلفة البيعة<th>القرار</tr>${[...L].sort((a,b)=>b.t.spend-a.t.spend).map(c=>`<tr><td class="name">${dot(c.p)}${c.n}<td>${nf(c.t.spend)}<td>${nf(c.t.rev)}<td dir="ltr" style="text-align:right">${rx(c.t.rev,c.t.spend)}<td>${cp(c.t)}<td>${tag(c.j[0])}</tr>`).join('')}</table></div></section>`},
+manager(){const D=data(),g={spend:c=>c.t.spend,rev:c=>c.t.rev,roas:c=>c.t.rev/c.t.spend,pur:c=>c.t.pur,cpa:c=>c.t.pur?c.t.spend/c.t.pur:1e9,ctr:c=>c.t.clk/c.t.imp,cpm:c=>c.t.spend/c.t.imp,hook:c=>c.hook},H=[['spend','الصرف'],['rev','العائد'],['roas','ROAS'],['pur','المبيعات'],['cpa','تكلفة البيعة'],['ctr','CTR'],['cpm','CPM'],['hook','Hook']];
+ const R=D.L.filter(c=>c.n.includes(S.q.trim())).sort((a,b)=>S.dir*(g[S.sort](a)-g[S.sort](b))),t=sum(R.map(c=>c.t));
+ const cells=o=>`<td>${nf(o.spend)}<td>${nf(o.rev)}<td dir="ltr" style="text-align:right">${rx(o.rev,o.spend)}<td>${nf(o.pur)}<td>${cp(o)}<td>${o.imp?(o.clk/o.imp*100).toFixed(2)+'%':'–'}<td>${o.imp?(o.spend/o.imp*1000).toFixed(1):'–'}`;
+ return`<div class="mgr"><div class="h"><h1 style="font-size:20px">الحملات <span class="mut">${R.length} حملة</span></h1><input id="q" type="search" placeholder="ابحث باسم الحملة" aria-label="ابحث باسم الحملة" value="${S.q.replace(/[&"<]/g,x=>'&#'+x.charCodeAt()+';')}"></div><div class="scroll"><table><thead><tr><th class="name">الحملة<th>القرار${H.map(([k,n])=>`<th aria-sort="${S.sort==k?(S.dir<0?'descending':'ascending'):'none'}"><button data-s="${k}" aria-pressed="${S.sort==k}">${n}${S.sort==k?(S.dir<0?' ↓':' ↑'):''}</button>`).join('')}</tr></thead><tbody>
+${R.map(c=>{const o=c.t,rate=step.slice(1).map(([k],i)=>o[step[i][0]]?o[k]/o[step[i][0]]:0),bad=c.j[0]=='fix'?(o.lpv/o.clk<.6?2:5):-1;return`<tr><td class="name"><div style="display:flex;align-items:center">${dot(c.p)}<button class="nm" data-o="${c.id}" aria-expanded="${S.open==c.id}">${c.n}</button></div><td>${tag(c.j[0])}${cells(o)}<td>${c.hook}%</tr>${S.open==c.id?`<tr class="x"><td colspan="10"><div class="xp"><div class="fun">${step.map(([k,n],i)=>`<div class="${i==bad?'bad':''}">${n}<b>${nf(o[k])}</b><span class="mut">${i?(rate[i-1]*100).toFixed(i==1?2:0)+'%':'&nbsp;'}</span></div>`).join('')}</div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span>${c.j[1]}. <b>${c.j[2]}</b></span>${['keep','wait'].includes(c.j[0])?'':okb(c)}</div></div></td></tr>`:''}`}).join('')||'<tr><td colspan="10">مفيش حملة بالاسم ده</td></tr>'}</tbody><tfoot><tr><td class="name">الإجمالي<td>${cells(t)}<td></tr></tfoot></table></div></div><p class="mut">اضغط اسم الحملة عشان تشوف القمع والأكشن، أو عنوان العمود عشان ترتّب.</p>`},
+platforms(){const D=data(true),ps=Object.keys(P).map(p=>{const L=D.L.filter(c=>c.p==p);return{p,L,t:sum(L.map(c=>c.t)),d:Array.from({length:S.days},(_,i)=>({l:day(60-S.days+i),...sum(L.map(c=>c.d[60-S.days+i]))}))}}),best=[...ps].sort((a,b)=>a.t.spend/a.t.pur-b.t.spend/b.t.pur);
+ const sp=(k,T)=>`<div><div class="mut">${T}</div><div class="split">${ps.map(o=>`<i style="flex:${o.t[k]};background:${col(o.p)};color:${o.p=='snap'?'#191200':'#fff'}">${pc(o.t[k],D.t[k])}</i>`).join('')}</div></div>`;
+ return`<h1>${P[best[0].p][0]} بتجيب أرخص بيعة بـ ${cp(best[0].t)}، و${P[best[2].p][0]} الأغلى بـ ${cp(best[2].t)}</h1><div style="display:grid;gap:12px"><div class="leg" style="margin:0">${ps.map(o=>`<span>${dot(o.p)}${P[o.p][0]}</span>`).join('')}</div>${sp('spend','نصيب كل منصة من الصرف')}${sp('rev','نصيب كل منصة من العائد')}</div>
+<div class="g g3" style="gap:16px">${ps.map(o=>{const t=o.t,c=byPri(o.L)[0];return`<section class="pf"><div class="hd ${o.p=='snap'?'s':''}" style="background:${col(o.p)}"><h2>${P[o.p][0]}</h2><b>${cp(t)}</b><span style="font-size:14px">تكلفة البيعة</span></div><div class="bd"><div class="duo"><div class="mut">الصرف<b style="color:var(--ink)">${nf(t.spend)}</b></div><div class="mut">العائد<b style="color:var(--ink)">${nf(t.rev)}</b></div><div class="mut">ROAS<b dir="ltr" style="color:var(--ink);text-align:right">${rx(t.rev,t.spend)}</b></div><div class="mut">المبيعات<b style="color:var(--ink)">${nf(t.pur)}</b></div></div><div><h3>العائد يوميًا</h3>${chart(o.d,[['rev','العائد',col(o.p),1]],84)}</div><div><h3>من الخطوة للي بعدها</h3>${step.slice(2).map(([k,n],i)=>{const r=t[k]/t[step[i+1][0]];return`<div class="row"><span>${n}</span><div class="track"><i style="width:${r*100}%;background:${col(o.p)}"></i></div><span>${Math.round(r*100)}%</span></div>`}).join('')}</div><div style="display:grid;gap:8px;justify-items:start;margin-top:auto"><h3>أول أكشن هنا</h3>${tag(c.j[0])}<p><b>${c.n}</b><br><span class="mut">${c.j[1]}</span><br>${c.j[2]}</p>${okb(c)}</div></div></section>`}).join('')}</div>`},
+decisions(){const D=data(),act=D.L.filter(c=>!['keep','wait'].includes(c.j[0])),lost=D.L.filter(c=>['kill','fix','iter'].includes(c.j[0])).reduce((s,c)=>s+Math.max(0,c.t.spend-c.t.pur*S.cpa),0),n=act.filter(c=>S.done.includes(c.id)).length;
+ return`<div class="sum"><h1 style="font-size:clamp(22px,2.6vw,29px)">${act.length} قرارات محتاجة موافقتك، و${nf(lost)} ريال اتصرفوا فوق الهدف</h1><div><small>تكلفة البيعة</small><b>${cp(D.t)}</b></div><div><small>العائد على الصرف</small><b dir="ltr" style="text-align:right">${rx(D.t.rev,D.t.spend)}</b></div><div><small>اعتمدت</small><b>${n} من ${act.length}</b></div></div>
+<div class="brd">${['kill','fix','iter','scale'].map(k=>{const L=D.L.filter(c=>c.j[0]==k).sort((a,b)=>b.t.spend-a.t.spend);return`<section class="col"><header>${tag(k)}<span class="mut">${L.length}</span></header>${L.map(c=>`<article class="cd ${S.done.includes(c.id)?'done':''}"><span class="mut">${dot(c.p)}${P[c.p][0]}</span><h3>${c.n}</h3><div><span class="big">${cp(c.t)}</span> <span class="mut">للبيعة، صرف ${nf(c.t.spend)}</span></div><p class="mut">${c.j[1]}</p><p style="font-weight:600;font-size:14px">${c.j[2]}</p>${okb(c)}</article>`).join('')||'<p class="mut">مفيش حملات هنا</p>'}</section>`}).join('')}</div>
+<section><h2>من غير تدخل</h2><div class="todo">${D.L.filter(c=>['keep','wait'].includes(c.j[0])).map(c=>`<div>${tag(c.j[0])}<div><h3>${dot(c.p)}${c.n}</h3><p class="mut">${c.j[1]}. ${c.j[2]}</p></div></div>`).join('')||'<p class="mut">كل الحملات محتاجة قرار</p>'}</div></section>`}};
+const seg=(id,o,k)=>$(id).innerHTML=o.map(([v,n])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${S[k]==v}">${n}</button>`).join('');
+const view=()=>V[location.hash.slice(1)]?location.hash.slice(1):'overview';
+const ro=new ResizeObserver(es=>es.forEach(e=>drawC(e.target)));
+function render(){const v=view();seg('#per',[[7,'7 أيام'],[14,'14 يوم'],[30,'30 يوم']],'days');seg('#plt',[['all','الكل'],...Object.entries(P).map(([k,a])=>[k,a[0]])],'plt');$('#plt').hidden=v=='platforms';$('#plt').style.display=v=='platforms'?'none':'';
+ $$('nav a').forEach(a=>a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const n=$('nav'),k=$('nav [aria-current]');n.scrollLeft+=k.getBoundingClientRect().left-n.getBoundingClientRect().left-(n.clientWidth-k.offsetWidth)/2;ro.disconnect();charts=[];$('#m').innerHTML=V[v]();$$('svg[data-c]').forEach(e=>{drawC(e);ro.observe(e)});window.claude?.hot?.snapshot?.(()=>S)}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let sel;
+ if(d.k){S[d.k]=d.k=='days'?+d.v:d.v;sel=`[data-k=${d.k}][data-v="${d.v}"]`}else if(d.s){S.dir=S.sort==d.s?-S.dir:-1;S.sort=d.s;sel=`[data-s=${d.s}]`}else if(d.o){S.open=S.open==d.o?-1:+d.o;sel=`[data-o="${d.o}"]`}else if(d.ok){const i=+d.ok;S.done=S.done.includes(i)?S.done.filter(x=>x!=i):[...S.done,i];sel=`[data-ok="${i}"]`}else return;render();$(sel)?.focus({preventScroll:true})});
+document.addEventListener('input',e=>{if(e.target.id=='cpa'){const v=+e.target.value;if(v>0){S.cpa=v;render()}}if(e.target.id=='q'){S.q=e.target.value;const p=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(p,p)}});
+const start=d=>{Object.assign(S,d||{});$('#cpa').value=S.cpa;render()};
+start();window.claude?.hot?.ready?.(start);
+}
+</script></body></html>

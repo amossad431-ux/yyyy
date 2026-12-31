@@ -42,7 +42,7 @@ td:first-child,th:first-child{padding-inline-start:0}
 td a{color:inherit;text-decoration-color:var(--line);text-underline-offset:4px;font-weight:500}
 td small{display:block;color:var(--soft);font-size:13px}
 .buy{font-size:20px;font-weight:700;color:var(--green)}
-.tag{font-weight:600;white-space:nowrap}
+.tag{font-weight:600}
 .r{color:var(--red)}.a{color:var(--amber)}.g{color:var(--green)}.s{color:var(--soft)}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-block:0 18px}
 label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
@@ -66,6 +66,7 @@ input[type=number]{width:96px}
 #state{padding:18px;background:var(--panel);border-radius:8px;margin-bottom:24px}
 #state p{margin:0;color:var(--ink)}
 progress{width:100%;height:10px;accent-color:var(--green);margin-top:10px}
+[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 details{margin-top:28px;color:var(--soft);font-size:15px}summary{cursor:pointer;min-height:44px;padding-top:10px}
 details li{margin-bottom:6px}
 @media(min-width:701px){body{display:grid;grid-template-columns:208px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
@@ -167,11 +168,11 @@ function compute({ products, orders, today }, { lead, cover, safety, uplift = 1 
   const rows = products.map((p) => {
     const age = p.added ? t - dayNo(p.added) : 999;
     const u7 = units(p.id, 7), u30 = units(p.id, 30), u90 = units(p.id, 90);
-    const own = span(p, 90);
+    const own = span(p, 90), month = span(p, 30);
     const ads = !u90 ? 0 : isNew(p) ? (own.u + PRIOR * freshRate) / (own.d + PRIOR) : 0.3 * rate(p, 7) + 0.5 * rate(p, 30) + 0.2 * rate(p, 90);
     const left = p.qty === null ? Infinity : p.qty > 0 ? (ads ? p.qty / ads : Infinity) : 0;
     const last = sold.has(p.id) ? days[Math.max(...sold.get(p.id).keys())].day : '';
-    const type = u90 === 0 ? (age < 30 ? 'new' : 'dead') : u30 >= 4 ? 'fast' : left > 180 && p.qty > 1 ? 'slow' : 'normal';
+    const type = u90 === 0 ? (age < 30 ? 'new' : 'dead') : u30 >= 4 || (month.u >= 3 && month.u / month.d * 30 >= 4) ? 'fast' : left > 180 && p.qty > 1 ? 'slow' : 'normal';
     const margin = p.cost ? p.price - p.cost : null;
     const old = (/^\s*ساع/.test(p.name) && p.added < OLD_WATCH) || /^\s*شنطة\s+ريم(\s|$)/.test(p.name); // the Reem bag is not made any more either
     const need = !old && p.qty !== null && u90 >= 2 && left <= (season ? horizon : lead + safety) ? Math.ceil(ads * weight - p.qty) : 0;
@@ -265,7 +266,8 @@ async function load() {
 
 /* ---------- Drawing ---------- */
 const SET = { lead: 14, cover: 30, safety: 7, uplift: 1.5, ...store.get('inv.set') };
-const TYPE = { fast: ['سريع', 'g'], normal: ['عادي', ''], slow: ['بطيء', 'a'], dead: ['راكد', 'r'], new: ['جديد', 's'] };
+const GROUP = { fast: ['سريع', 'g', 'باع 4 قطع أو أكتر في آخر 30 يوم، أو 3 قطع بنفس السرعة قبل ما يخلص أو من ساعة ما نزل.'], normal: ['عادي', '', 'بيبيع بسرعة متوسطة.'], slow: ['بطيء', 'a', 'بيبيع، لكن مخزونه يكفي أكتر من 180 يوم.'], dead: ['راكد', 'r', 'عندك منه مخزون، وما باعش في آخر 90 يوم.'], new: ['جديد', 's', 'نزل من أقل من 30 يوم ولسه ما باعش.'], gone: ['خلصان', 's', 'مخزونه صفر، وما باعش في آخر 90 يوم.'] };
+const group = (r) => r.type === 'dead' && r.qty === 0 ? 'gone' : r.type;
 const LEVEL = { out: ['خلص وعليه طلب', 'r'], high: ['هيخلص قبل ما الجديد يوصل', 'r'], soon: ['هيخلص قريب', 'a'], watch: ['راقبه، باع مرة واحدة', 's'], old: ['موديل قديم، مش هيتصنع تاني', 's'] };
 const VIEWS = [['alerts', 'التنبيهات'], ['restock', 'خطة الريستوك'], ['sales', 'حركة البيع'], ['stock', 'المخزون'], ['ideas', 'الاقتراحات']];
 const view = () => VIEWS.find(([k]) => k === location.hash.slice(1))?.[0] || 'alerts';
@@ -296,7 +298,8 @@ const PAGES = {
     <div class="chart">${d.map((x) => `<i tabindex="0" role="img" style="--h:${(x.sales / max * 100).toFixed(1)}%" aria-label="${date(x.day)}: ${sar(x.sales)}، ${num(x.orders)} طلب"></i>`).join('')}</div><div class="ends"><span>${date(d[0].day)}</span><span>${date(d.at(-1).day)}</span></div>
     <h3>الأكثر مبيعًا</h3>${top.length ? table(['المنتج', 'اتباع', 'المخزون', 'يكفي', 'آخر بيع'], top.map((r) => [name(r), `<b>${num(r[key])}</b>`, r.qty === null ? 'غير محدود' : num(r.qty), left(r), date(r.last)])) : none('مفيش بيع في الفترة دي.')}`;
   },
-  stock: () => `<h2>كل المخزون</h2><div class="bar"><label for="q">ابحث بالاسم أو SKU<input id="q" type="search" value="${esc(ui.q)}"></label><label for="type">الحركة<select id="type"><option value="">الكل</option>${Object.entries({ ...Object.fromEntries(Object.entries(TYPE).map(([k, v]) => [k, v[0]])), out: 'خلصان' }).map(([k, v]) => `<option value="${k}"${k === ui.type ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div><div id="list"></div>`,
+  stock: (c) => `<h2>كل المخزون</h2><div class="bar"><label for="q">ابحث بالاسم أو SKU<input id="q" type="search" value="${esc(ui.q)}"></label></div>
+    <div class="bar" role="group" aria-label="الحركة">${[['', 'الكل'], ...Object.entries(GROUP).map(([k, v]) => [k, v[0]])].map(([k, t]) => `<button type="button" class="pick" data-type="${k}" aria-pressed="${k === ui.type}">${t} <b>${num(k ? c.rows.filter((r) => group(r) === k).length : c.rows.length)}</b></button>`).join('')}</div><div id="list"></div>`,
   ideas: (c) => {
     const trap = [...c.dead, ...c.slow], best = c.rows.filter((r) => r.u30 && r.qty > 0).sort((a, b) => b.u30 - a.u30), partner = (r) => best.find((b) => b.id !== r.id && b.name.split(' ')[0] !== r.name.split(' ')[0]) || best.find((b) => b.id !== r.id);
     const tip = (r) => { const o = offer(r), b = partner(r); return !o ? 'سجّل تكلفته في سلة عشان نقدر نقترح سعر.' : o.price ? `اعرضه بـ ${sar(o.price)} بدل ${sar(r.price)}، ولسه بتكسب ${sar(o.profit)} في القطعة${b ? `، أو بيعه مع «${esc(b.name)}»` : ''}.` : `الخصم هينزل تحت التكلفة (${sar(r.cost)})، فبيعه في باقة${b ? ` مع «${esc(b.name)}»` : ''}.`; };
@@ -310,14 +313,21 @@ const HOW = (c) => `<details><summary>الأرقام دي بتتحسب إزاي�
 <li>البيع اليومي: متوسط آخر 7 أيام (30%) و30 يوم (50%) و90 يوم (20%). مش بنحسب الأيام اللي المتجر كان واقف فيها 4 أيام متتالية أو أكتر، ولا الأيام بعد ما المنتج خلص.</li>
 <li>المنتج الجديد (أقل من 30 يوم): بيعه لسه قليل، فبنخلطه بمتوسط المنتجات الجديدة كلها عشان ما نشتريش كتير على بيعتين أو تلاتة.</li>
 <li>الشراء: البيع اليومي × أيام التغطية والاحتياطي، ناقص المخزون. لو رمضان خلال 60 يوم، التغطية بتبقى لحد آخره وأيامه مضروبة في زيادة رمضان. ده توقع، ومش بيشمل بضاعة طلبتها ولسه ما وصلتش.</li>
-<li>سريع: 4 قطع أو أكتر في 30 يوم. بطيء: مخزونه يكفي أكتر من 180 يوم. راكد: مفيش بيع في 90 يوم. جديد: اتضاف من أقل من 30 يوم ولسه ما باعش.</li>
+<li>سريع: 4 قطع أو أكتر في 30 يوم، أو 3 بنفس السرعة في أيام توفّره. بطيء: مخزونه يكفي أكتر من 180 يوم. راكد: مفيش بيع في 90 يوم. جديد: اتضاف من أقل من 30 يوم ولسه ما باعش.</li>
 ${c.unmatched ? `<li>${num(c.unmatched)} قطعة اتباعت من منتجات مش موجودة في سلة دلوقتي، فمش ظاهرة تحت أي منتج.</li>` : ''}</ul></details>`;
 
+const stockTable = (rows) => `<p>${num(rows.length)} منتج، ${num(rows.reduce((s, r) => s + (r.qty || 0), 0))} قطعة، تكلفتها ${sar(rows.reduce((s, r) => s + r.capital, 0))}.</p>` + table(['المنتج', 'المخزون', 'باع في 30 يوم', 'يكفي', 'الحركة', 'السعر', 'فلوس فيه'],
+  rows.slice(0, ui.type || ui.q.trim() ? ui.more : 8).map((r) => [name(r), r.qty === null ? 'غير محدود' : num(r.qty), num(r.u30), left(r), `<span class="tag ${GROUP[group(r)][1]}">${GROUP[group(r)][0]}</span>`, sar(r.price), r.cost ? sar(r.capital) : 'التكلفة ناقصة']));
+/** Without a search or a chosen group, the stock is shown divided into its groups. */
 function drawList() {
   const q = ui.q.trim().toLowerCase();
-  const rows = result.rows.filter((r) => (!q || `${r.name} ${r.sku}`.toLowerCase().includes(q)) && (!ui.type || (ui.type === 'out' ? r.qty === 0 : r.type === ui.type))).sort((a, b) => b.u30 - a.u30 || b.capital - a.capital);
-  $('list').innerHTML = `<p>${num(rows.length)} منتج، ${num(rows.reduce((s, r) => s + (r.qty || 0), 0))} قطعة، تكلفتها ${sar(rows.reduce((s, r) => s + r.capital, 0))}.</p>` + (rows.length ? table(['المنتج', 'المخزون', 'باع في 30 يوم', 'يكفي', 'الحركة', 'السعر', 'فلوس فيه'],
-    rows.slice(0, ui.more).map((r) => [name(r), r.qty === null ? 'غير محدود' : num(r.qty), num(r.u30), left(r), `<span class="tag ${TYPE[r.type][1]}">${TYPE[r.type][0]}</span>`, sar(r.price), r.cost ? sar(r.capital) : 'التكلفة ناقصة'])) : none('مفيش منتج بالبحث ده.')) + (rows.length > ui.more ? '<br><button id="more" type="button">اعرض المزيد</button>' : '');
+  const rows = result.rows.filter((r) => (!q || `${r.name} ${r.sku}`.toLowerCase().includes(q)) && (!ui.type || group(r) === ui.type)).sort((a, b) => b.u30 - a.u30 || b.capital - a.capital);
+  $('list').innerHTML = q || ui.type
+    ? (ui.type ? `<p>${GROUP[ui.type][2]}</p>` : '') + (rows.length ? stockTable(rows) : none('مفيش منتجات هنا.')) + (rows.length > ui.more ? '<br><button id="more" type="button">اعرض المزيد</button>' : '')
+    : Object.entries(GROUP).map(([k, [t, tone, why]]) => {
+      const own = rows.filter((r) => group(r) === k);
+      return `<h3 class="${tone}">${t}</h3><p>${why}</p>${own.length ? stockTable(own) : none('مفيش منتجات هنا.')}${own.length > 8 ? `<br><button type="button" data-type="${k}">اعرض الكل (${num(own.length)})</button>` : ''}`;
+    }).join('');
 }
 function draw() {
   $('nav').innerHTML = VIEWS.map(([k, t]) => `<a href="#${k}"${k === view() ? ' aria-current="page"' : ''}>${t}</a>`).join('');
@@ -336,10 +346,11 @@ $('view').addEventListener('input', (e) => { if (e.target.id === 'q') { ui.q = e
 $('view').addEventListener('change', (e) => {
   const { id, value } = e.target;
   if (id in SET) { const v = id === 'uplift' ? Number(value) : Math.round(Number(value)); if (value === '' || !(v >= +e.target.min && v <= +e.target.max)) { e.target.value = SET[id]; return; } SET[id] = v; store.set('inv.set', SET); draw(); $(id).focus(); }
-  if (id === 'type') { ui.type = value; ui.more = 50; drawList(); }
   if (id === 'span') { ui.span = +value; draw(); $('span').focus(); }
 });
 $('view').addEventListener('click', async (e) => {
+  const pick = e.target.closest('[data-type]');
+  if (pick) { ui.type = pick.dataset.type; ui.more = 50; draw(); $('view').querySelector(`.pick[data-type="${ui.type}"]`).focus(); }
   if (e.target.id === 'more') { ui.more += 50; view() === 'stock' ? drawList() : draw(); }
   if (e.target.id === 'copy') {
     const text = result.restock.map((r) => `${r.name}${r.sku ? ` (${r.sku})` : ''}: ${r.buy} قطعة`).join('\n');

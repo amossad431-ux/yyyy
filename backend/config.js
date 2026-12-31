@@ -5,7 +5,8 @@ export const config = {
   production: env.NODE_ENV === 'production',
   appUrl: (env.APP_URL || `http://localhost:${env.PORT || 3000}`).replace(/\/+$/, ''),
   trustProxy: Number(env.TRUST_PROXY || 0),
-  databaseUrl: env.DATABASE_URL || 'postgres://ssm:ssm@localhost:5432/ssm',
+  // Node checks public certificates itself, and would read 'system' as a file name.
+  databaseUrl: env.DATABASE_URL?.replace(/([?&])sslrootcert=system(&|$)/, (_m, a, b) => (b ? a : '')) || 'postgres://ssm:ssm@localhost:5432/ssm',
   encryptionKey: env.APP_ENCRYPTION_KEY || '',
   setupToken: env.SETUP_TOKEN || '',
   salla: {
@@ -24,6 +25,7 @@ export const config = {
   telegramToken: env.TELEGRAM_BOT_TOKEN || '',
   slackWebhookUrl: env.SLACK_WEBHOOK_URL || '',
   backupDir: env.BACKUP_DIR || './backups',
+  backupUploadUrl: env.BACKUP_UPLOAD_URL || '',
   backupKeepDays: Number(env.BACKUP_KEEP_DAYS || 14),
 };
 

@@ -3,3 +3,8 @@ node_modules
 .git
 backups
 tests
+docs
+cloudflare
+cloudflare.config.ts
+.cloudflare
+vite.config.js

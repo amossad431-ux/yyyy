@@ -1,10 +1,11 @@
+ARG POSTGRES_IMAGE=postgres:16-bookworm
 FROM node:22-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-# The PostgreSQL image brings the pg_dump that matches the server in docker-compose.yml. Update both together.
-FROM postgres:16-bookworm
+# The PostgreSQL image brings pg_dump, which must not be older than the server. The default matches docker-compose.yml.
+FROM ${POSTGRES_IMAGE}
 COPY --from=deps /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
 COPY --from=deps /app/node_modules node_modules

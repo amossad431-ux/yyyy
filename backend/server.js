@@ -11,6 +11,8 @@ const server = createApp().listen(config.port, async () => {
   console.log(`Smart Stock Manager is running on ${config.appUrl} (port ${config.port})`);
   await announceSetup();
 });
+// Longer than the proxy in front keeps idle connections, so that a connection is never closed just as it is used again.
+server.keepAliveTimeout = 180_000;
 const stopJobs = startJobs();
 
 for (const signal of ['SIGTERM', 'SIGINT']) {

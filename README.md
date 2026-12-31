@@ -2,6 +2,7 @@
 
 Inventory management for a Salla store: live stock and sales, product classification, restocking plans, dead stock recovery, purchase orders, alerts, reports and an advisor. Arabic (RTL) and English.
 
+- Free version, one page without a server: [free/index.html](free/index.html). It runs as a Claude artifact and reads Salla through the viewer's connector
 - Setup and operation: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 - Requires Node.js 22 and PostgreSQL 16
 

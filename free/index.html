@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدير المخزون</title>
+<meta name="claude:search" content="Arabic inventory manager for a Salla store. It reads products and orders live from the viewer's Salla connector and shows stock alerts, a restocking plan with quantities and cost, daily sales movement, the full stock list and suggestions for slow and dead stock. White page with a navy header and green accents. Also called an inventory dashboard, stock tracker or reorder planner.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1526);--ink:light-dark(#14213d,#e8edf6);--soft:light-dark(#56617a,#a3b0c9);--line:light-dark(#dfe4ec,#26344f);--panel:light-dark(#f4f6f9,#131f36);--navy:light-dark(#12233f,#081020);--green:light-dark(#00754a,#3ecf95);--red:light-dark(#b3261e,#ff8f87);--amber:light-dark(#8a5300,#f2b855);--on:light-dark(#fff,#06150f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff}
+.in{max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:18px 0}
+.top b{font-size:20px}
+.top div{display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:#c4cfe3;font-size:14px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:none;padding:6px 16px}
+header button{border-color:#4a5d80;color:#fff}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.25;margin:24px 0 22px;max-width:24ch;font-weight:700;text-wrap:balance}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #34476a}
+.figs div{padding:16px 0 20px}
+.figs strong{display:block;font-size:clamp(24px,3vw,34px);line-height:1.2;font-weight:600}
+.figs span{color:#c4cfe3;font-size:14px}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+nav .in{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:var(--soft);text-decoration:none;padding:14px 14px 11px;border-bottom:3px solid transparent;font-weight:500}
+nav a[aria-current]{color:var(--ink);border-color:var(--green)}
+main{padding-block:28px 56px}
+h2{font-size:24px;line-height:1.3;margin:0 0 6px}
+h3{font-size:18px;margin:32px 0 8px}
+p{margin:0 0 18px;max-width:70ch;color:var(--soft)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--soft);font-size:14px;text-align:start;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child,th:first-child{padding-inline-start:0}
+td a{color:inherit;text-decoration-color:var(--line);text-underline-offset:4px;font-weight:500}
+td small{display:block;color:var(--soft);font-size:13px}
+.buy{font-size:20px;font-weight:700;color:var(--green)}
+.tag{font-weight:600;white-space:nowrap}
+.r{color:var(--red)}.a{color:var(--amber)}.g{color:var(--green)}.s{color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-block:0 18px}
+label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 12px;color:var(--ink);font-size:16px}
+input[type=number]{width:96px}
+.main{background:var(--green);color:var(--on);border-color:transparent;font-weight:600}
+.chart{display:flex;align-items:flex-end;gap:2px;height:240px;border-bottom:1px solid var(--line);margin-top:34px}
+.chart i{flex:1;height:100%;display:flex;align-items:flex-end;position:relative}
+.chart i::before{content:"";width:100%;max-width:26px;margin:auto auto 0;height:var(--h);background:var(--green);border-radius:4px 4px 0 0}
+.chart i:hover,.chart i:focus{background:var(--panel);outline:0}
+.chart i:hover::after,.chart i:focus::after{content:attr(aria-label);position:absolute;bottom:calc(100% + 4px);inset-inline-start:50%;transform:translateX(50%);background:var(--navy);color:#fff;font:14px/1.4 "IBM Plex Sans Arabic",Tahoma;padding:6px 10px;border-radius:6px;white-space:nowrap;z-index:3;pointer-events:none}
+.chart i:nth-child(-n+4)::after{inset-inline-start:0!important;transform:none!important}
+.chart i:nth-last-child(-n+4)::after{inset-inline:auto 0!important;transform:none!important}
+.ends{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;padding-top:6px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block:8px 26px}
+.three div{background:var(--panel);padding:16px;border-radius:8px}
+.three strong{display:block;font-size:28px;line-height:1.3}
+.acts{display:grid;gap:0;margin:0 0 12px;padding:0;list-style:none}
+.acts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;padding:14px 0;border-bottom:1px solid var(--line)}
+.acts b{font-weight:600}.acts span{color:var(--soft)}.acts em{font-style:normal;font-weight:700;text-align:end}
+#state{padding:18px;background:var(--panel);border-radius:8px;margin-bottom:24px}
+#state p{margin:0;color:var(--ink)}
+progress{width:100%;height:10px;accent-color:var(--green);margin-top:10px}
+details{margin-top:28px;color:var(--soft);font-size:15px}summary{cursor:pointer;min-height:44px;padding-top:10px}
+details li{margin-bottom:6px}
+@media(max-width:700px){.figs{grid-template-columns:1fr 1fr}.figs div{padding:12px 0}.three{grid-template-columns:1fr}
+table thead{display:none}tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}td{display:grid;grid-template-columns:8em minmax(0,1fr);border:0;padding:3px 0}td::before{content:attr(data-l);color:var(--soft);font-size:14px}td:first-child{display:block;padding-bottom:6px}td:first-child::before{content:none}td small{grid-column:2}
+.acts li{grid-template-columns:1fr}.acts em{text-align:start}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="top"><b>مدير المخزون</b><div><span id="when"></span><button id="refresh" type="button">حدّث من سلة</button></div></div>
+  <h1 id="title">بنجهّز أرقام مخزونك</h1>
+  <div class="figs" id="figs"></div>
+</div></header>
+<nav aria-label="الأقسام"><div class="in" id="nav"></div></nav>
+<main class="in"><div id="state" role="status" hidden></div><div id="view"></div></main>
+<script>
+{
+const CONNECTOR = 'salla';
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const nf = new Intl.NumberFormat('ar-EG-u-nu-latn', { maximumFractionDigits: 0 });
+const n1 = new Intl.NumberFormat('ar-EG-u-nu-latn', { maximumFractionDigits: 2 });
+const num = (v) => nf.format(v), sar = (v) => `${nf.format(v)} ر.س`;
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* the page works without it */ } } };
+
+/* ---------- Calculations: plain data in, plain data out ---------- */
+// Orders in these states sold nothing.
+const NOT_SOLD = new Set(['deleted', 'payment_pending', 'canceled', 'restored', 'restoring', 'request_quote']);
+const PAUSE = 4; // this many days in a row without any order count as the store being paused
+const dayNo = (s) => Date.UTC(+s.slice(0, 4), s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5;
+const dayStr = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
+const imageKey = (u) => /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/.exec(u || '')?.[0] ?? (u || '').split('/').pop();
+
+function slimProduct(p) {
+  return { id: p.id, name: p.name || '', sku: p.sku || '', qty: p.unlimited_quantity ? null : Number(p.quantity) || 0, price: Number(p.price?.amount) || 0,
+    cost: Number(p.cost_price) || 0, hidden: p.status === 'hidden', added: (p.pinned_date || '').slice(0, 10), url: p.urls?.admin || '',
+    cat: p.categories?.[0]?.name || '', imgs: [...new Set([p.thumbnail, p.main_image, ...(p.images || []).map((i) => i.url)].filter(Boolean).map(imageKey))],
+    out: (p.skus || []).length > 1 ? p.skus.filter((s) => !s.unlimited_quantity && !(Number(s.stock_quantity ?? s.quantity) > 0)).length : 0, skus: (p.skus || []).length };
+}
+const slimOrder = (o) => ({ id: o.id, day: o.date.date.slice(0, 10), slug: o.status?.slug || '', total: Number(o.total?.amount) || 0,
+  items: (o.items || []).map((i) => ({ n: i.name, q: Number(i.quantity) || 0, k: imageKey(i.thumbnail) })) });
+
+function compute({ products, orders, today }, { lead, cover, safety }) {
+  const t = dayNo(today), first = t - 89;
+  const byImg = new Map(), byName = new Map();
+  for (const p of products) {
+    for (const k of p.imgs) byImg.set(k, byImg.has(k) && byImg.get(k) !== p.id ? null : p.id);
+    const nm = p.name.trim(); byName.set(nm, byName.has(nm) ? null : p.id);
+  }
+  const days = Array.from({ length: 90 }, (_, i) => ({ day: dayStr(first + i), orders: 0, sales: 0, units: 0 }));
+  const sold = new Map(); let unmatched = 0;
+  for (const o of orders) {
+    const i = dayNo(o.day) - first;
+    if (NOT_SOLD.has(o.slug) || i < 0 || i > 89) continue;
+    days[i].orders++; days[i].sales += o.total;
+    for (const it of o.items) {
+      days[i].units += it.q;
+      const id = byImg.get(it.k) ?? byName.get((it.n || '').trim());
+      if (id == null) { unmatched += it.q; continue; }
+      if (!sold.has(id)) sold.set(id, new Map());
+      sold.get(id).set(i, (sold.get(id).get(i) || 0) + it.q);
+    }
+  }
+  // Days the store was paused would make every product look slower than it is.
+  const live = days.map(() => true);
+  for (let i = 0; i < 90;) { let j = i; while (j < 90 && !days[j].orders) j++; if (j - i >= PAUSE) live.fill(false, i, j); i = j + 1; }
+  const units = (id, n) => { let s = 0; for (const [i, q] of sold.get(id) || []) if (i >= 90 - n) s += q; return s; };
+  const rate = (id, n, from) => { let d = 0; for (let i = Math.max(90 - n, from); i < 90; i++) d += live[i]; return units(id, n) / Math.max(d, 7); };
+  const rows = products.map((p) => {
+    const age = p.added ? t - dayNo(p.added) : 999, from = Math.max(0, 90 - 1 - age);
+    const u7 = units(p.id, 7), u30 = units(p.id, 30), u90 = units(p.id, 90);
+    const ads = 0.3 * rate(p.id, 7, from) + 0.5 * rate(p.id, 30, from) + 0.2 * rate(p.id, 90, from);
+    const left = p.qty === null ? Infinity : p.qty > 0 ? (ads ? p.qty / ads : Infinity) : 0;
+    const last = sold.has(p.id) ? days[Math.max(...sold.get(p.id).keys())].day : '';
+    const type = u90 === 0 ? (age < 30 ? 'new' : 'dead') : u30 >= 4 ? 'fast' : left > 180 && p.qty > 1 ? 'slow' : 'normal';
+    const margin = p.cost ? p.price - p.cost : null;
+    const need = p.qty !== null && u90 >= 2 && left <= lead + safety ? Math.ceil(ads * (lead + safety + cover) - p.qty) : 0;
+    return { ...p, u7, u30, u90, ads, left, last, age, type, margin, buy: Math.max(0, need), capital: (p.qty || 0) * p.cost };
+  });
+  const worth = (r) => r.ads * (r.margin ?? r.price * 0.5);
+  const restock = rows.filter((r) => r.buy).sort((a, b) => worth(b) - worth(a));
+  const alerts = rows.filter((r) => r.qty !== null && r.u90 && (r.left <= 30)).map((r) => ({ ...r,
+    level: r.u90 < 2 ? 'watch' : r.qty === 0 ? 'out' : r.left <= lead ? 'high' : 'soon' }))
+    .sort((a, b) => ['out', 'high', 'soon', 'watch'].indexOf(a.level) - ['out', 'high', 'soon', 'watch'].indexOf(b.level) || worth(b) - worth(a));
+  return { rows, days, live, unmatched, restock, alerts,
+    dead: rows.filter((r) => r.type === 'dead' && r.qty > 0).sort((a, b) => b.capital - a.capital),
+    slow: rows.filter((r) => r.type === 'slow').sort((a, b) => b.capital - a.capital),
+    push: rows.filter((r) => r.u30 >= 2 && r.qty >= 5 && r.left > lead + safety && r.margin > 0).sort((a, b) => worth(b) - worth(a)).slice(0, 5) };
+}
+/** A sale price that never goes below cost. */
+function offer(r) {
+  if (!r.cost) return null;
+  const price = Math.round(r.price * (r.type === 'dead' ? 0.75 : 0.85));
+  return price > r.cost ? { price, profit: price - r.cost } : { price: 0 };
+}
+globalThis.inventoryMath = { compute, slimProduct, slimOrder, offer };
+
+/* ---------- Reading Salla ---------- */
+let mcp;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function call(tool, input) {
+  for (let again = false; ; again = true) {
+    try {
+      const res = await mcp.callTool(CONNECTOR, tool, input);
+      let d = res.payload;
+      if (typeof d === 'string') d = JSON.parse(d.slice(d.indexOf('{'), d.lastIndexOf('}') + 1));
+      if (!Array.isArray(d?.data) || !d.pagination) throw { code: 'shape', message: tool };
+      return d;
+    } catch (e) {
+      if (again || !e?.retryable) throw e;
+      await wait(Math.min(e.retryAfterMs ?? 1500, 20000) + Math.random() * 500);
+    }
+  }
+}
+/** Reads every page, and refuses a partial result: a missing page would make sales look lower than they are. */
+async function all(tool, input, onPage) {
+  const one = await call(tool, { ...input, page: 1 }), pages = one.pagination.totalPages || 1, out = [one.data];
+  onPage(1, pages);
+  let next = 2, done = 1;
+  await Promise.all(Array.from({ length: 3 }, async () => {
+    while (next <= pages) { const p = next++; out[p - 1] = (await call(tool, { ...input, page: p })).data; onPage(++done, pages); }
+  }));
+  const byId = new Map(out.flat().map((x) => [x.id, x]));
+  if (byId.size < one.pagination.total * 0.98) throw { code: 'partial', message: `${byId.size}/${one.pagination.total}` };
+  return [...byId.values()];
+}
+const riyadhToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
+const WHY = {
+  needs_reauth: 'اتصال سلة انتهى. افتح Settings ثم Connectors في Claude، وأعد ربط سلة، وبعدها اضغط «حدّث من سلة».',
+  server_not_connected: 'سلة مش مربوطة بحسابك في Claude. اربطها من Settings ثم Connectors، وبعدها اضغط «حدّث من سلة».',
+  selection_required: 'عندك أكتر من ربط باسم سلة. اختار المتجر المطلوب، وبعدها اضغط «حدّث من سلة».',
+  not_in_manifest: 'الصفحة محتاجة إذنك عشان تقرا المنتجات والطلبات. اضغط «حدّث من سلة» ووافق.',
+  approval_required: 'الصفحة محتاجة إذنك عشان تقرا المنتجات والطلبات. اضغط «حدّث من سلة» ووافق.',
+  blocked_by_policy: 'قراءة سلة مقفولة للصفحة دي في إعدادات الربط.',
+  partial: 'سلة رجّعت بيانات ناقصة، فما عرضناش أرقام جديدة. جرّب التحديث تاني بعد دقيقة.',
+  none: 'الصفحة بتقرا سلة لما تفتحها من حسابك على Claude. افتحها وانت مسجّل دخول، على الموقع أو التطبيق.',
+};
+function say(text, value, max) {
+  $('state').hidden = !text;
+  $('state').innerHTML = text ? `<p>${esc(text)}</p>${max ? `<progress max="${+max}" value="${+value}"></progress>` : ''}` : '';
+}
+let data = store.get('inv.data'), result, busy = false;
+async function load() {
+  if (busy) return;
+  busy = true; $('refresh').disabled = true;
+  try {
+    say('بنتصل بسلة…');
+    mcp ??= await (window.claude?.use?.('mcp') ?? null);
+    if (!mcp) throw { code: 'none' };
+    const today = riyadhToday(), prog = { p: [0, 24], o: [0, 15] };
+    const show = () => say('بنقرا المنتجات وطلبات آخر 90 يوم من سلة…', prog.p[0] + prog.o[0], prog.p[1] + prog.o[1]);
+    const readProducts = (per_page) => all('products_list', { per_page }, (a, b) => { prog.p = [a, b]; show(); });
+    let products;
+    try { products = await readProducts(25); } catch (e) { if (e?.code !== 'response_too_large') throw e; products = await readProducts(8); }
+    const orders = await all('orders_list', { from_date: dayStr(dayNo(today) - 89), sort_by: 'created_at' }, (a, b) => { prog.o = [a, b]; show(); });
+    data = { at: Date.now(), today, products: products.map(slimProduct), orders: orders.map(slimOrder) };
+    store.set('inv.data', data);
+    say(''); draw();
+  } catch (e) {
+    console.warn('load', e?.code, e?.message);
+    if (['needs_reauth', 'server_not_connected', 'blocked_by_policy', 'approval_required', 'not_in_manifest'].includes(e?.code)) { data = null; store.set('inv.data', null); draw(); }
+    say((WHY[e?.code] || 'سلة ما ردّتش دلوقتي. جرّب «حدّث من سلة» بعد دقيقة.') + (data ? ' الأرقام الظاهرة من آخر تحديث ناجح.' : ''));
+  } finally { busy = false; $('refresh').disabled = false; }
+}
+
+/* ---------- Drawing ---------- */
+const SET = { lead: 14, cover: 30, safety: 7, ...store.get('inv.set') };
+const TYPE = { fast: ['سريع', 'g'], normal: ['عادي', ''], slow: ['بطيء', 'a'], dead: ['راكد', 'r'], new: ['جديد', 's'] };
+const LEVEL = { out: ['خلص وعليه طلب', 'r'], high: ['هيخلص قبل ما الجديد يوصل', 'r'], soon: ['هيخلص قريب', 'a'], watch: ['راقبه، باع مرة واحدة', 's'] };
+const VIEWS = [['alerts', 'التنبيهات'], ['restock', 'خطة الريستوك'], ['sales', 'حركة البيع'], ['stock', 'المخزون'], ['ideas', 'الاقتراحات']];
+const view = () => VIEWS.find(([k]) => k === location.hash.slice(1))?.[0] || 'alerts';
+const name = (r, extra = '') => `${/^https:\/\//.test(r.url) ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>` : esc(r.name)}<small>${esc([r.sku, r.hidden && 'مخفي في المتجر', r.out && `${r.out} من ${r.skus} مقاس خلصان`, extra].filter(Boolean).join(' · '))}</small>`;
+const left = (r) => r.left === Infinity ? 'لا يوجد بيع كفاية' : r.left < 1 ? 'خلص' : r.left > 365 ? 'أكتر من سنة' : `${num(r.left)} يوم`;
+const date = (d) => d ? new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(dayNo(d) * 864e5) : '';
+const table = (heads, rows) => `<table><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td data-l="${heads[i]}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const none = (t) => `<p>${t}</p>`;
+const ui = { q: '', type: '', more: 50, span: 30 };
+
+const PAGES = {
+  alerts: (c) => `<h2>منتجات محتاجة انتباهك</h2><p>منتجات عليها بيع وخلصت، أو هتخلص خلال 30 يوم بسرعة بيعها الحالية.</p>${c.alerts.length ? table(['المنتج', 'التنبيه', 'المخزون', 'باع في 30 يوم', 'يكفي', 'تشتري'],
+    c.alerts.map((r) => [name(r), `<span class="tag ${LEVEL[r.level][1]}">${LEVEL[r.level][0]}</span>`, num(r.qty), num(r.u30), left(r), r.buy ? `<b class="g">${num(r.buy)}</b>` : '—'])) : none('مفيش منتج عليه بيع هيخلص خلال 30 يوم.')}`,
+  restock: (c) => {
+    const cost = c.restock.reduce((s, r) => s + r.buy * r.cost, 0), miss = c.restock.filter((r) => !r.cost).length;
+    return `<h2>${c.restock.length ? `اشترِ ${num(c.restock.reduce((s, r) => s + r.buy, 0))} قطعة بتكلفة ${sar(cost)}` : 'مفيش حاجة محتاجة شراء دلوقتي'}</h2>
+    <p>مرتبة بالربح المتوقع. المنتج بيدخل الخطة لما يبيع قطعتين على الأقل ومخزونه ما يكفيش لحد وصول الجديد.${miss ? ` ${num(miss)} منتج من غير تكلفة في سلة، فمش داخل في الإجمالي.` : ''}</p>
+    <div class="bar"><label for="lead">أيام وصول البضاعة<input id="lead" type="number" min="0" max="180" value="${+SET.lead}"></label><label for="cover">تكفي كام يوم بعدها<input id="cover" type="number" min="1" max="180" value="${+SET.cover}"></label><label for="safety">أيام احتياطي<input id="safety" type="number" min="0" max="60" value="${+SET.safety}"></label>${c.restock.length ? '<button class="main" id="copy" type="button">انسخ قائمة الشراء</button>' : ''}</div>
+    ${c.restock.length ? table(['المنتج', 'اشترِ', 'المخزون', 'البيع اليومي', 'تكلفة الشراء', 'لو ما اشتريتش'], c.restock.map((r) => [name(r, `باع ${num(r.u30)} في 30 يوم`), `<span class="buy">${num(r.buy)}</span>`, num(r.qty), n1.format(r.ads), r.cost ? sar(r.buy * r.cost) : 'التكلفة ناقصة',
+      r.margin > 0 ? `ربح ضايع حوالي ${sar(r.ads * 30 * r.margin)} في الشهر` : r.margin === null ? 'محتاج التكلفة للحساب' : 'السعر أقل من التكلفة'])) : ''}`;
+  },
+  sales: (c) => {
+    const d = c.days.slice(-ui.span), sum = (k) => d.reduce((s, x) => s + x[k], 0), max = Math.max(...d.map((x) => x.sales), 1), paused = c.live.slice(-ui.span).filter((x) => !x).length;
+    const key = { 7: 'u7', 30: 'u30', 90: 'u90' }[ui.span], top = c.rows.filter((r) => r[key]).sort((a, b) => b[key] - a[key]).slice(0, 15), best = d.reduce((a, b) => b.sales > a.sales ? b : a);
+    return `<h2>حركة البيع</h2><div class="bar"><label for="span">الفترة<select id="span">${[7, 30, 90].map((n) => `<option value="${n}"${n === ui.span ? ' selected' : ''}>آخر ${n} يوم</option>`).join('')}</select></label></div>
+    <div class="three"><div><strong>${num(sum('orders'))}</strong>طلب</div><div><strong>${num(sum('units'))}</strong>قطعة اتباعت</div><div><strong>${sar(sum('sales'))}</strong>قيمة الطلبات بالشحن</div></div>
+    <h3>قيمة الطلبات كل يوم</h3>${best.sales ? `<p>أعلى يوم ${date(best.day)} بقيمة ${sar(best.sales)}.${paused ? ` فيه ${num(paused)} يوم المتجر كان واقف، ومش محسوبين في سرعة البيع.` : ''}</p>` : ''}
+    <div class="chart">${d.map((x) => `<i tabindex="0" role="img" style="--h:${(x.sales / max * 100).toFixed(1)}%" aria-label="${date(x.day)}: ${sar(x.sales)}، ${num(x.orders)} طلب"></i>`).join('')}</div><div class="ends"><span>${date(d[0].day)}</span><span>${date(d.at(-1).day)}</span></div>
+    <h3>الأكثر مبيعًا</h3>${top.length ? table(['المنتج', 'اتباع', 'المخزون', 'يكفي', 'آخر بيع'], top.map((r) => [name(r), `<b>${num(r[key])}</b>`, r.qty === null ? 'غير محدود' : num(r.qty), left(r), date(r.last)])) : none('مفيش بيع في الفترة دي.')}`;
+  },
+  stock: () => `<h2>كل المخزون</h2><div class="bar"><label for="q">ابحث بالاسم أو SKU<input id="q" type="search" value="${esc(ui.q)}"></label><label for="type">الحركة<select id="type"><option value="">الكل</option>${Object.entries({ ...Object.fromEntries(Object.entries(TYPE).map(([k, v]) => [k, v[0]])), out: 'خلصان' }).map(([k, v]) => `<option value="${k}"${k === ui.type ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div><div id="list"></div>`,
+  ideas: (c) => {
+    const trap = [...c.dead, ...c.slow], best = c.rows.filter((r) => r.u30 && r.qty > 0).sort((a, b) => b.u30 - a.u30), partner = (r) => best.find((b) => b.id !== r.id && b.name.split(' ')[0] !== r.name.split(' ')[0]) || best.find((b) => b.id !== r.id);
+    const tip = (r) => { const o = offer(r), b = partner(r); return !o ? 'سجّل تكلفته في سلة عشان نقدر نقترح سعر.' : o.price ? `اعرضه بـ ${sar(o.price)} بدل ${sar(r.price)}، ولسه بتكسب ${sar(o.profit)} في القطعة${b ? `، أو بيعه مع «${esc(b.name)}»` : ''}.` : `الخصم هينزل تحت التكلفة (${sar(r.cost)})، فبيعه في باقة${b ? ` مع «${esc(b.name)}»` : ''}.`; };
+    return `<h2>${c.dead.length ? `${sar(c.dead.reduce((s, r) => s + r.capital, 0))} محبوسة في منتجات ما باعتش من 90 يوم` : 'مفيش مخزون راكد'}</h2><p>الأسعار المقترحة تقديرية، ومفيش اقتراح منها تحت التكلفة. التنفيذ بيكون من سلة.</p>
+    ${c.push.length ? `<h3>زوّد إعلاناتها</h3><p>بتبيع، ومخزونها يكفي، وربحها كويس.</p><ul class="acts">${c.push.map((r) => `<li><b>${esc(r.name)}</b><em class="g">ربح ${sar(r.margin)} للقطعة</em><span>باع ${num(r.u30)} في 30 يوم وعندك ${num(r.qty)}.</span></li>`).join('')}</ul>` : ''}
+    ${trap.length ? `<h3>حرّكها وما تشتريش منها</h3><p>${num(c.dead.length)} منتج راكد و${num(c.slow.length)} بطيء، مرتبة بالفلوس المحبوسة.</p><ul class="acts">${trap.slice(0, ui.more).map((r) => `<li><b>${esc(r.name)}</b><em class="${r.type === 'dead' ? 'r' : 'a'}">${sar(r.capital)} محبوسة</em><span>${num(r.qty)} قطعة، ${r.last ? `باع ${num(r.u90)} في 90 يوم` : 'ما باعش في 90 يوم'}. ${tip(r)}</span></li>`).join('')}</ul>${trap.length > ui.more ? '<button id="more" type="button">اعرض المزيد</button>' : ''}` : ''}`;
+  },
+};
+const HOW = (c) => `<details><summary>الأرقام دي بتتحسب إزاي؟</summary><ul>
+<li>المصدر: منتجات سلة وطلبات آخر 90 يوم. الطلبات الملغية والمسترجعة والمحذوفة واللي لسه بانتظار الدفع مش محسوبة.</li>
+<li>البيع اليومي: متوسط آخر 7 أيام (30%) و30 يوم (50%) و90 يوم (20%)، من غير الأيام اللي المتجر كان واقف فيها 4 أيام متتالية أو أكتر.</li>
+<li>الشراء: البيع اليومي × (أيام الوصول + الاحتياطي + أيام التغطية) ناقص المخزون. ده توقع، ومش بيشمل بضاعة طلبتها ولسه ما وصلتش.</li>
+<li>سريع: 4 قطع أو أكتر في 30 يوم. بطيء: مخزونه يكفي أكتر من 180 يوم. راكد: مفيش بيع في 90 يوم. جديد: اتضاف من أقل من 30 يوم ولسه ما باعش.</li>
+${c.unmatched ? `<li>${num(c.unmatched)} قطعة اتباعت من منتجات مش موجودة في سلة دلوقتي، فمش ظاهرة تحت أي منتج.</li>` : ''}</ul></details>`;
+
+function drawList() {
+  const q = ui.q.trim().toLowerCase();
+  const rows = result.rows.filter((r) => (!q || `${r.name} ${r.sku}`.toLowerCase().includes(q)) && (!ui.type || (ui.type === 'out' ? r.qty === 0 : r.type === ui.type))).sort((a, b) => b.u30 - a.u30 || b.capital - a.capital);
+  $('list').innerHTML = `<p>${num(rows.length)} منتج، ${num(rows.reduce((s, r) => s + (r.qty || 0), 0))} قطعة، تكلفتها ${sar(rows.reduce((s, r) => s + r.capital, 0))}.</p>` + (rows.length ? table(['المنتج', 'المخزون', 'باع في 30 يوم', 'يكفي', 'الحركة', 'السعر', 'فلوس فيه'],
+    rows.slice(0, ui.more).map((r) => [name(r), r.qty === null ? 'غير محدود' : num(r.qty), num(r.u30), left(r), `<span class="tag ${TYPE[r.type][1]}">${TYPE[r.type][0]}</span>`, sar(r.price), r.cost ? sar(r.capital) : 'التكلفة ناقصة'])) : none('مفيش منتج بالبحث ده.')) + (rows.length > ui.more ? '<br><button id="more" type="button">اعرض المزيد</button>' : '');
+}
+function draw() {
+  $('nav').innerHTML = VIEWS.map(([k, t]) => `<a href="#${k}"${k === view() ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  if (!data) { $('figs').innerHTML = $('view').innerHTML = $('when').textContent = ''; $('title').textContent = 'مخزونك من سلة، أول ما تتصل'; return; }
+  const c = result = compute(data, SET), urgent = c.alerts.filter((r) => r.level === 'out' || r.level === 'high').length;
+  $('when').textContent = `آخر تحديث ${new Intl.DateTimeFormat('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }).format(data.at)}`;
+  $('title').textContent = urgent ? `${num(urgent)} من منتجاتك بيبيع ومحتاج شراء دلوقتي` : 'مخزون المنتجات اللي بتبيع مطمّن';
+  $('figs').innerHTML = [[num(c.rows.reduce((s, r) => s + (r.qty || 0), 0)), `قطعة في ${num(c.rows.length)} منتج`], [sar(c.rows.reduce((s, r) => s + r.capital, 0)), 'المخزون بسعر التكلفة'], [num(c.days.slice(-7).reduce((s, d) => s + d.units, 0)), 'قطعة اتباعت في 7 أيام'], [sar(c.dead.reduce((s, r) => s + r.capital, 0)), 'محبوسة في منتجات راكدة']].map(([a, b]) => `<div><strong>${a}</strong><span>${b}</span></div>`).join('');
+  $('view').innerHTML = PAGES[view()](c) + HOW(c);
+  if (view() === 'stock') drawList();
+}
+
+$('refresh').onclick = load;
+addEventListener('hashchange', () => { ui.more = 50; draw(); scrollTo(0, 0); });
+$('view').addEventListener('input', (e) => { if (e.target.id === 'q') { ui.q = e.target.value; ui.more = 50; drawList(); } });
+$('view').addEventListener('change', (e) => {
+  const { id, value } = e.target;
+  if (id in SET) { const v = Math.round(Number(value)); if (value === '' || !(v >= +e.target.min && v <= +e.target.max)) { e.target.value = SET[id]; return; } SET[id] = v; store.set('inv.set', SET); draw(); $(id).focus(); }
+  if (id === 'type') { ui.type = value; ui.more = 50; drawList(); }
+  if (id === 'span') { ui.span = +value; draw(); $('span').focus(); }
+});
+$('view').addEventListener('click', async (e) => {
+  if (e.target.id === 'more') { ui.more += 50; view() === 'stock' ? drawList() : draw(); }
+  if (e.target.id === 'copy') {
+    const text = result.restock.map((r) => `${r.name}${r.sku ? ` (${r.sku})` : ''}: ${r.buy} قطعة`).join('\n');
+    try { await navigator.clipboard.writeText(text); e.target.textContent = 'اتنسخت'; } catch { e.target.textContent = 'النسخ مش متاح هنا'; }
+  }
+});
+window.claude?.hot?.snapshot?.(() => ({ ui }));
+draw();
+const start = (s) => { if (s?.ui) { Object.assign(ui, s.ui); draw(); } load(); };
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

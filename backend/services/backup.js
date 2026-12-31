@@ -1,9 +1,8 @@
 import { spawn } from 'node:child_process';
-import { createWriteStream, openAsBlob } from 'node:fs';
-import { mkdir, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { createWriteStream } from 'node:fs';
+import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import { rootCertificates } from 'node:tls';
 import { pathToFileURL } from 'node:url';
 import { config } from '../config.js';
 
@@ -13,14 +12,9 @@ export async function backup() {
   const name = `ssm-${new Date().toISOString().replace(/[:.]/g, '-')}.dump`;
   const file = join(config.backupDir, name), part = `${file}.part`;
   const u = new URL(config.databaseUrl);
-  const ssl = u.searchParams.get('sslmode') ?? 'prefer', ca = {};
-  if (ssl.startsWith('verify-')) { // the image has no system certificates, so pg_dump gets the ones that Node trusts
-    ca.PGSSLROOTCERT = u.searchParams.get('sslrootcert') ?? join(config.backupDir, 'ca.pem');
-    if (!u.searchParams.has('sslrootcert')) await writeFile(ca.PGSSLROOTCERT, rootCertificates.join('\n'));
-  }
   // The password goes through the environment so that it does not show in the process list.
   const child = spawn('pg_dump', ['--format=custom', '--no-owner', '-h', u.hostname, '-p', u.port || '5432', '-U', decodeURIComponent(u.username), u.pathname.slice(1)],
-    { env: { ...process.env, PGPASSWORD: decodeURIComponent(u.password), PGSSLMODE: ssl, ...ca }, stdio: ['ignore', 'pipe', 'pipe'] });
+    { env: { ...process.env, PGPASSWORD: decodeURIComponent(u.password), PGSSLMODE: u.searchParams.get('sslmode') ?? 'prefer' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let stderr = '';
   child.stderr.on('data', (d) => { stderr += d; });
   const exit = new Promise((resolve, reject) => { child.on('error', reject); child.on('close', resolve); });
@@ -31,10 +25,6 @@ export async function backup() {
   } catch (err) {
     await rm(part, { force: true });
     throw err;
-  }
-  if (config.backupUploadUrl) {
-    const res = await fetch(`${config.backupUploadUrl}/${name}`, { method: 'PUT', body: await openAsBlob(file), signal: AbortSignal.timeout(600_000) });
-    if (!res.ok) throw new Error(`backup upload returned ${res.status}`);
   }
   const limit = Date.now() - config.backupKeepDays * 86400000;
   for (const f of await readdir(config.backupDir)) {

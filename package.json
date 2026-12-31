@@ -1,0 +1,31 @@
+{
+  "name": "smart-stock-manager",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Inventory management system for a Salla store",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env backend/server.js",
+    "dev": "node --watch --env-file-if-exists=.env backend/server.js",
+    "migrate": "node --env-file-if-exists=.env backend/migrate.js",
+    "create-admin": "node --env-file-if-exists=.env backend/create-admin.js",
+    "backup": "node --env-file-if-exists=.env backend/services/backup.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource/ibm-plex-sans-arabic": "^6.0.1",
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "chart.js": "^4.6.4",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "nodemailer": "^11.4.1",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.23.1"
+  }
+}

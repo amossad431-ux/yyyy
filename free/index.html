@@ -173,7 +173,7 @@ function compute({ products, orders, today }, { lead, cover, safety, uplift = 1 
     const last = sold.has(p.id) ? days[Math.max(...sold.get(p.id).keys())].day : '';
     const type = u90 === 0 ? (age < 30 ? 'new' : 'dead') : u30 >= 4 ? 'fast' : left > 180 && p.qty > 1 ? 'slow' : 'normal';
     const margin = p.cost ? p.price - p.cost : null;
-    const old = /^\s*ساع/.test(p.name) && p.added < OLD_WATCH;
+    const old = (/^\s*ساع/.test(p.name) && p.added < OLD_WATCH) || /^\s*شنطة\s+ريم(\s|$)/.test(p.name); // the Reem bag is not made any more either
     const need = !old && p.qty !== null && u90 >= 2 && left <= (season ? horizon : lead + safety) ? Math.ceil(ads * weight - p.qty) : 0;
     return { ...p, u7, u30, u90, ads, left, last, age, old, type, margin, buy: Math.max(0, need), capital: (p.qty || 0) * p.cost };
   });
@@ -282,7 +282,7 @@ const PAGES = {
   restock: (c) => {
     const cost = c.restock.reduce((s, r) => s + r.buy * r.cost, 0), miss = c.restock.filter((r) => !r.cost).length;
     return `<h2>${c.restock.length ? `اشترِ ${num(c.restock.reduce((s, r) => s + r.buy, 0))} قطعة بتكلفة ${sar(cost)}` : 'مفيش حاجة محتاجة شراء دلوقتي'}</h2>
-    <p>${c.season ? `الكمية تكفي لحد آخر رمضان (${date(dayStr(c.season.from))} إلى ${date(dayStr(c.season.to))}). ${c.season.from - SET.lead > dayNo(data.today) ? `آخر ميعاد للطلب عشان توصل قبل رمضان: ${date(dayStr(c.season.from - SET.lead))}.` : 'اطلب دلوقتي، ميعاد الوصول قبل رمضان ضيق.'} زيادة رمضان رقم تقديري، غيّره حسب ميزانية إعلاناتك.` : 'الكمية تكفي لحد وصول الجديد وبعده أيام التغطية.'} المنتج بيدخل الخطة لما يبيع قطعتين على الأقل. الساعات القديمة (قبل مجموعة 24 ديسمبر) مش داخلة لأنها مش هتتصنع تاني.${miss ? ` ${num(miss)} منتج من غير تكلفة في سلة، فمش داخل في الإجمالي.` : ''}</p>
+    <p>${c.season ? `الكمية تكفي لحد آخر رمضان (${date(dayStr(c.season.from))} إلى ${date(dayStr(c.season.to))}). ${c.season.from - SET.lead > dayNo(data.today) ? `آخر ميعاد للطلب عشان توصل قبل رمضان: ${date(dayStr(c.season.from - SET.lead))}.` : 'اطلب دلوقتي، ميعاد الوصول قبل رمضان ضيق.'} زيادة رمضان رقم تقديري، غيّره حسب ميزانية إعلاناتك.` : 'الكمية تكفي لحد وصول الجديد وبعده أيام التغطية.'} المنتج بيدخل الخطة لما يبيع قطعتين على الأقل. الساعات القديمة (قبل مجموعة 24 ديسمبر) وشنطة ريم مش داخلين لأنهم مش هيتصنعوا تاني.${miss ? ` ${num(miss)} منتج من غير تكلفة في سلة، فمش داخل في الإجمالي.` : ''}</p>
     <div class="bar"><label for="lead">أيام وصول البضاعة<input id="lead" type="number" min="0" max="180" value="${+SET.lead}"></label>${c.season ? `<label for="uplift">بيع رمضان × كام<input id="uplift" type="number" min="1" max="5" step="0.5" value="${+SET.uplift}"></label>` : `<label for="cover">تكفي كام يوم بعدها<input id="cover" type="number" min="1" max="180" value="${+SET.cover}"></label>`}<label for="safety">أيام احتياطي<input id="safety" type="number" min="0" max="60" value="${+SET.safety}"></label>${c.restock.length ? '<button class="main" id="copy" type="button">انسخ قائمة الشراء</button>' : ''}</div>
     ${c.restock.length ? table(['المنتج', 'اشترِ', 'المخزون', 'البيع اليومي', 'تكلفة الشراء', 'لو ما اشتريتش'], c.restock.map((r) => [name(r, `باع ${num(r.u30)} في 30 يوم`), `<span class="buy">${num(r.buy)}</span>`, num(r.qty), n1.format(r.ads), r.cost ? sar(r.buy * r.cost) : 'التكلفة ناقصة',
       r.margin > 0 ? `ربح ضايع حوالي ${sar(r.ads * 30 * r.margin)} في الشهر` : r.margin === null ? 'محتاج التكلفة للحساب' : 'السعر أقل من التكلفة'])) : ''}`;

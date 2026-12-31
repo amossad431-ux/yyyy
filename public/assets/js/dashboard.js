@@ -10,7 +10,7 @@ start(async (view) => {
   const s = d.summary, f = can('finance.view'), c = s.classes;
   const cost = s.missing_cost ? t('kpi.missing_cost', { n: s.missing_cost }) : t('kpi.at_cost');
   set(view, html`${sourceBar(d)}
-    <div class="kpis">
+    <div class="kpis four">
       ${kpi({ label: t('kpi.products'), value: fmt.int(s.products), note: t('kpi.items', { n: fmt.int(s.items) }), ic: 'boxes-stacked', href: '/products.html' })}
       ${kpi({ label: t('kpi.units'), value: fmt.int(s.units), note: t('kpi.reserved', { n: fmt.int(s.reserved_units) }), ic: 'cubes', href: '/inventory.html' })}
       ${f ? html`${kpi({ label: t('k.cost_value'), value: fmt.money(s.cost_value), note: cost, ic: 'coins', href: '/finance.html' })}${kpi({ label: t('k.sales_value'), value: fmt.money(s.sales_value), note: t('kpi.if_sold'), ic: 'tags', href: '/finance.html' })}
@@ -21,7 +21,7 @@ start(async (view) => {
       ${kpi({ label: t('cls.dead'), value: fmt.int(c.dead.items), note: t('units', { n: fmt.int(c.dead.units) }), ic: 'skull', tone: c.dead.items ? 'bad' : '', href: '/dead-stock.html' })}
       ${f ? kpi({ label: t('k.trapped'), value: fmt.money(s.trapped), note: s.cost_value ? t('kpi.share', { percent: fmt.pct((s.trapped / s.cost_value) * 100) }) : '', ic: 'lock', tone: s.trapped ? 'bad' : '', href: '/dead-stock.html' }) : ''}
     </div>
-    ${card(t('actions.title'), html`<div class="tabs" role="tablist">${TABS.map(([k, ic]) => html`<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${icon(ic)}${t(`act.${k}`)}<em>${d.actions[k].length}</em></button>`)}</div><div id="actions"></div>`, { sub: t('actions.sub', { date: fmt.date(d.today) }) })}
+    ${card(t('actions.title'), html`<div class="tabs" role="tablist">${TABS.map(([k, ic]) => html`<button type="button" role="tab" data-tab="${k}" aria-selected="${String(k === tab)}">${icon(ic)}${t(`act.${k}`)}<em>${d.actions[k].length}</em></button>`)}</div><div id="actions"></div>`, { sub: t('actions.sub', { date: fmt.date(d.today) }) })}
     ${card(t('chart.sales'), html`<div id="c-sales"></div>`, { sub: html`${actual()} ${t('yesterday', { units: fmt.int(d.yesterday.units) })}${f ? ` · ${fmt.money(d.yesterday.revenue)}` : ''}`, actions: segments('unit', [['day', t('daily')], ['week', t('weekly')], ['month', t('monthly')]], unit) })}
     <div class="grid2">${card(t('chart.top'), html`<div id="c-top"></div>`, { sub: t('last_days', { n: 30 }) })}${card(t('chart.classes'), html`<div id="c-classes"></div>`, { sub: t(f ? 'chart.classes_sub' : 'chart.classes_units') })}
     ${f ? card(t('chart.value'), html`<div id="c-value"></div>`, { sub: t('chart.value_sub') }) : ''}${card(t('chart.movement'), html`<div id="c-movement"></div>`, { sub: t('last_days', { n: 30 }) })}

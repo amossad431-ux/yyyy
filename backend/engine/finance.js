@@ -21,7 +21,7 @@ export function summary(items, plans, settings) {
     }])),
     trapped: sum(dead, (m) => m.stock_value), slow_capital: sum(slow, (m) => m.stock_value),
     trapped_missing_cost: dead.filter((m) => m.cost == null).length,
-    recoverable: sum(plans, (p) => p.strategies.find((s) => s.key === 'discount')?.assumed.revenue),
+    recoverable: sum(plans.filter((p) => p.invested != null), (p) => p.strategies.find((s) => s.key === 'discount')?.assumed.revenue),
   };
 }
 

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { aiConfigured, config } from '../config.js';
 import { one, query, rows, tx } from '../db.js';
 import { audit } from '../lib/audit.js';

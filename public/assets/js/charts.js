@@ -27,11 +27,11 @@ export function chart(el, { type, labels, series, format = String, height = 240,
   });
   const horizontal = type === 'hbar', many = series.length > 1;
   const value = { stacked, beginAtZero: true, border: { display: false }, grid: { color: GRID, drawTicks: false }, ticks: { callback: (v) => format(v), maxTicksLimit: 6, padding: 8 }, reverse: horizontal && rtl(), position: horizontal ? 'bottom' : rtl() ? 'right' : 'left' };
-  const names = { stacked, border: { color: GRID }, grid: { display: false }, position: horizontal ? (rtl() ? 'right' : 'left') : 'bottom', ticks: { maxRotation: 0, autoSkip: !horizontal, autoSkipPadding: 14, callback(v) { const s = String(this.getLabelForValue(v)); return s.length > 26 ? `${s.slice(0, 25)}…` : s; } } };
+  const names = { stacked, reverse: !horizontal && rtl(), border: { color: GRID }, grid: { display: false }, position: horizontal ? (rtl() ? 'right' : 'left') : 'bottom', ticks: { maxRotation: 0, autoSkip: !horizontal, autoSkipPadding: 14, callback(v) { const s = String(this.getLabelForValue(v)); return s.length > 26 ? `${s.slice(0, 25)}…` : s; } } };
   live.get(el)?.destroy();
   live.set(el, new Chart($('canvas', el), {
     type: type === 'line' ? 'line' : 'bar',
-    data: { labels, datasets: series.map((s, i) => { const color = s.color ?? [COLOR.main, COLOR.blue, COLOR.orange][i]; return { label: s.label, data: s.data, borderColor: color, backgroundColor: type === 'line' ? `${color}1a` : color, borderWidth: type === 'line' ? 2 : 0, fill: type === 'line' && !many, tension: 0.25, pointRadius: labels.length === 1 ? 4 : 0, pointHoverRadius: 5, pointHitRadius: 12, borderRadius: 4, maxBarThickness: 26 }; }) },
+    data: { labels, datasets: series.map((s, i) => { const color = s.color ?? [COLOR.main, COLOR.blue, COLOR.orange][i]; return { label: s.label, data: s.data, borderColor: color, backgroundColor: type === 'line' ? `${color}1a` : color, borderWidth: type === 'line' ? 2 : 0, fill: type === 'line' && !many, cubicInterpolationMode: 'monotone', pointRadius: labels.length === 1 ? 4 : 0, pointHoverRadius: 5, pointHitRadius: 12, borderRadius: 4, maxBarThickness: 26 }; }) },
     options: {
       indexAxis: horizontal ? 'y' : 'x', interaction: { mode: 'index', intersect: false, axis: horizontal ? 'y' : 'x' },
       scales: horizontal ? { x: value, y: names } : { x: names, y: value },

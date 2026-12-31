@@ -1,5 +1,5 @@
 import express, { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { aiConfigured, config } from '../config.js';
 import { one, query, rows } from '../db.js';
 import { getDataset, invalidate } from '../engine/dataset.js';
@@ -135,7 +135,7 @@ router.get('/advisor', async (req, res) => {
   const data = await getDataset();
   res.json({ ai: aiConfigured(), as_of: data.as_of, source: data.source, messages: (await rows('SELECT id, question, answer, engine, created_at FROM advisor_messages WHERE user_id = $1 ORDER BY id DESC LIMIT 30', [req.user.id])).reverse() });
 });
-const askLimit = rateLimit({ windowMs: 60_000, limit: 10, keyGenerator: (req) => String(req.user.id), handler: (_q, res) => res.status(429).json({ error: 'too_many_questions', params: {} }) });
+const askLimit = rateLimit({ windowMs: 60_000, limit: 10, skip: () => !aiConfigured(), keyGenerator: (req) => String(req.user.id), handler: (_q, res) => res.status(429).json({ error: 'too_many_questions', params: {} }) });
 router.post('/advisor', askLimit, async (req, res) => {
   const question = String(req.body.question ?? '').trim();
   if (!question || question.length > 2000) throw bad('question_length');

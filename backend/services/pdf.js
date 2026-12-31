@@ -14,7 +14,7 @@ class Pdf {
     this.rtl = lang === 'ar';
     this.lang = lang;
     this.doc = new PDFDocument({ size: 'A4', layout, margin: 36, bufferPages: true, info: { Producer: 'Smart Stock Manager' } });
-    for (const [script, s] of [['ar', 'arabic'], ['en', 'latin']]) for (const [w, n] of [['', 400], ['B', 700]]) this.doc.registerFont(script + w, join(fonts, `ibm-plex-sans-arabic-${s}-${n}-normal.woff2`));
+    for (const [script, s] of [['ar', 'arabic'], ['en', 'latin']]) for (const [w, n] of [['', 400], ['B', 700]]) this.doc.registerFont(script + w, join(fonts, `ibm-plex-sans-arabic-${s}-${n}-normal.woff`));
     this.left = 36;
     this.width = this.doc.page.width - 72;
     this.bottom = this.doc.page.height - 48;

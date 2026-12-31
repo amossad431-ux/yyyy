@@ -43,7 +43,8 @@ export let session;
 export const can = (p) => session?.permissions?.includes('*') || session?.permissions?.includes(p) || false;
 const locale = () => (lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US');
 const nf = {};
-const num = (v, d) => (nf[`${lang}${d}`] ??= new Intl.NumberFormat('en-US', { maximumFractionDigits: d })).format(v);
+const nb = (s) => s.replace(/ /g, '\u00a0'); // dates stay on one line
+const num = (v, d) => (v < 0 ? '\u200e' : '') + (nf[`${lang}${d}`] ??= new Intl.NumberFormat('en-US', { maximumFractionDigits: d })).format(v);
 export const fmt = {
   int: (v) => (v == null ? '—' : num(Math.round(v), 0)),
   num: (v, d = 2) => (v == null ? '—' : num(v, d)),
@@ -53,10 +54,10 @@ export const fmt = {
   money: (v, d) => { if (v == null) return '—'; const x = v * rate(); return `${num(x, d ?? (Math.abs(x) < 100 ? 2 : 0))} ${symbol()}`; },
   /** Store amounts in the store's own currency, for prices people type or act on. */
   store: (v, d = 2) => (v == null ? '—' : `${num(v, d)} ${sym(session?.currency ?? 'SAR')}`),
-  date: (v) => (v ? new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: String(v).length === 10 ? 'UTC' : undefined }).format(new Date(v)) : '—'),
+  date: (v) => (v ? nb(new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: String(v).length === 10 ? 'UTC' : undefined }).format(new Date(v))) : '—'),
   short: (v) => new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(v)),
   month: (v) => new Intl.DateTimeFormat(locale(), { month: 'short', year: '2-digit', timeZone: 'UTC' }).format(new Date(v)),
-  time: (v) => (v ? new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(v)) : '—'),
+  time: (v) => (v ? nb(new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(v))) : '—'),
 };
 const converted = () => session?.display_currency && session.display_currency !== session.currency;
 const rate = () => (converted() ? session.display_rate : 1);
@@ -64,7 +65,7 @@ const sym = (c) => (lang === 'ar' ? { SAR: 'ر.س', EGP: 'ج.م', AED: 'د.إ', 
 const symbol = () => sym(converted() ? session.display_currency : session?.currency ?? 'SAR');
 export const currencyLabel = () => symbol();
 export const shown = (v) => (v == null ? null : v * rate());
-export const reason = (r) => reasonText(lang, r, (v) => fmt.money(v));
+export const reason = (r) => reasonText(lang, r.p?.date ? { ...r, p: { ...r.p, date: fmt.date(r.p.date) } } : r, (v) => fmt.money(v));
 export const reasons = (list) => html`<ul class="reasons">${(list ?? []).map((r) => html`<li>${reason(r)}</li>`)}</ul>`;
 
 // ---- small pieces ----
@@ -200,7 +201,7 @@ export const searchItem = (m) => [m.name, m.variant, m.sku, m.category].filter(B
 /** Export menu for one kind of table. */
 export const exportMenu = (kind, query = '') => (can('export') ? html`<details class="menu"><summary class="btn">${icon('download')}${t('export')}</summary><div>${['xlsx', 'csv', 'pdf'].map((f) => html`<a href="/api/export/${kind}/${f}?lang=${lang}${query}" download>${t(`file.${f}`)}</a>`)}</div></details>` : '');
 /** Buttons that act as one choice: [[value, text]]. */
-export const segments = (name, options, value) => html`<div class="segments" role="group">${options.map(([v, l]) => html`<button type="button" data-${new Raw(name)}="${v}" aria-pressed="${String(v) === String(value)}">${l}</button>`)}</div>`;
+export const segments = (name, options, value) => html`<div class="segments" role="group">${options.map(([v, l]) => html`<button type="button" data-${new Raw(name)}="${v}" aria-pressed="${String(String(v) === String(value))}">${l}</button>`)}</div>`;
 
 // ---- layout ----
 const NAV = [

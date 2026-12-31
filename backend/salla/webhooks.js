@@ -41,9 +41,9 @@ async function handle(e) {
   if (!e.entity_id) return 'ignored';
   if (e.event === 'order.deleted') { await orderDeleted(e.entity_id); return 'done'; }
   if (e.event.startsWith('order.')) {
-    const touched = await syncOrder(e.entity_id);
+    await syncOrder(e.entity_id);
     // The new quantity in Salla is part of the same event, so read it now instead of at the next full sync.
-    const products = touched.length ? await rows('SELECT DISTINCT p.salla_id FROM items i JOIN products p ON p.id = i.product_id WHERE i.id = ANY($1) AND p.salla_id IS NOT NULL', [touched]) : [];
+    const products = await rows('SELECT DISTINCT p.salla_id FROM order_items o JOIN items i ON i.id = o.item_id JOIN products p ON p.id = i.product_id WHERE o.order_id = $1 AND p.salla_id IS NOT NULL', [e.entity_id]);
     for (const p of products) await readProduct(p.salla_id);
     return 'done';
   }

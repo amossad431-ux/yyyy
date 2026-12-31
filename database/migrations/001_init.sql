@@ -146,6 +146,7 @@ BEGIN
 END $$;
 CREATE TRIGGER stock_movements_append_only BEFORE UPDATE OF item_id, type, quantity, delta, balance_after, idempotency_key, created_at
   ON stock_movements FOR EACH ROW EXECUTE FUNCTION forbid_ledger_change();
+CREATE TRIGGER stock_movements_no_delete BEFORE DELETE ON stock_movements FOR EACH ROW EXECUTE FUNCTION forbid_ledger_change();
 
 -- No customer personal data is stored: only what stock and sales analysis needs.
 CREATE TABLE orders (

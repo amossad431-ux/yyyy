@@ -124,6 +124,7 @@ function ramadan(t) {
   let to = from; while (is(to + 1)) to++;
   return { from, to };
 }
+const OLD_WATCH = '2026-12-20'; // watches added before this day are not made any more: never reorder them
 const PRIOR = 14; // a new product's own sales are blended with this many days of the average new product
 
 function compute({ products, orders, today }, { lead, cover, safety, uplift = 1 }) {
@@ -172,14 +173,15 @@ function compute({ products, orders, today }, { lead, cover, safety, uplift = 1 
     const last = sold.has(p.id) ? days[Math.max(...sold.get(p.id).keys())].day : '';
     const type = u90 === 0 ? (age < 30 ? 'new' : 'dead') : u30 >= 4 ? 'fast' : left > 180 && p.qty > 1 ? 'slow' : 'normal';
     const margin = p.cost ? p.price - p.cost : null;
-    const need = p.qty !== null && u90 >= 2 && left <= (season ? horizon : lead + safety) ? Math.ceil(ads * weight - p.qty) : 0;
-    return { ...p, u7, u30, u90, ads, left, last, age, type, margin, buy: Math.max(0, need), capital: (p.qty || 0) * p.cost };
+    const old = /^\s*ساع/.test(p.name) && p.added < OLD_WATCH;
+    const need = !old && p.qty !== null && u90 >= 2 && left <= (season ? horizon : lead + safety) ? Math.ceil(ads * weight - p.qty) : 0;
+    return { ...p, u7, u30, u90, ads, left, last, age, old, type, margin, buy: Math.max(0, need), capital: (p.qty || 0) * p.cost };
   });
   const worth = (r) => r.ads * (r.margin ?? r.price * 0.5);
   const restock = rows.filter((r) => r.buy).sort((a, b) => worth(b) - worth(a));
   const alerts = rows.filter((r) => r.qty !== null && r.u90 && (r.left <= 30)).map((r) => ({ ...r,
-    level: r.u90 < 2 ? 'watch' : r.qty === 0 ? 'out' : r.left <= lead ? 'high' : 'soon' }))
-    .sort((a, b) => ['out', 'high', 'soon', 'watch'].indexOf(a.level) - ['out', 'high', 'soon', 'watch'].indexOf(b.level) || worth(b) - worth(a));
+    level: r.old ? 'old' : r.u90 < 2 ? 'watch' : r.qty === 0 ? 'out' : r.left <= lead ? 'high' : 'soon' }))
+    .sort((a, b) => ['out', 'high', 'soon', 'watch', 'old'].indexOf(a.level) - ['out', 'high', 'soon', 'watch', 'old'].indexOf(b.level) || worth(b) - worth(a));
   return { rows, days, live, unmatched, restock, alerts, season,
     dead: rows.filter((r) => r.type === 'dead' && r.qty > 0).sort((a, b) => b.capital - a.capital),
     slow: rows.filter((r) => r.type === 'slow').sort((a, b) => b.capital - a.capital),
@@ -264,7 +266,7 @@ async function load() {
 /* ---------- Drawing ---------- */
 const SET = { lead: 14, cover: 30, safety: 7, uplift: 1.5, ...store.get('inv.set') };
 const TYPE = { fast: ['سريع', 'g'], normal: ['عادي', ''], slow: ['بطيء', 'a'], dead: ['راكد', 'r'], new: ['جديد', 's'] };
-const LEVEL = { out: ['خلص وعليه طلب', 'r'], high: ['هيخلص قبل ما الجديد يوصل', 'r'], soon: ['هيخلص قريب', 'a'], watch: ['راقبه، باع مرة واحدة', 's'] };
+const LEVEL = { out: ['خلص وعليه طلب', 'r'], high: ['هيخلص قبل ما الجديد يوصل', 'r'], soon: ['هيخلص قريب', 'a'], watch: ['راقبه، باع مرة واحدة', 's'], old: ['موديل قديم، مش هيتصنع تاني', 's'] };
 const VIEWS = [['alerts', 'التنبيهات'], ['restock', 'خطة الريستوك'], ['sales', 'حركة البيع'], ['stock', 'المخزون'], ['ideas', 'الاقتراحات']];
 const view = () => VIEWS.find(([k]) => k === location.hash.slice(1))?.[0] || 'alerts';
 const name = (r, extra = '') => `${/^https:\/\//.test(r.url) ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>` : esc(r.name)}<small>${esc([r.sku, r.hidden && 'مخفي في المتجر', r.out && `${r.out} من ${r.skus} مقاس خلصان`, extra].filter(Boolean).join(' · '))}</small>`;
@@ -280,7 +282,7 @@ const PAGES = {
   restock: (c) => {
     const cost = c.restock.reduce((s, r) => s + r.buy * r.cost, 0), miss = c.restock.filter((r) => !r.cost).length;
     return `<h2>${c.restock.length ? `اشترِ ${num(c.restock.reduce((s, r) => s + r.buy, 0))} قطعة بتكلفة ${sar(cost)}` : 'مفيش حاجة محتاجة شراء دلوقتي'}</h2>
-    <p>${c.season ? `الكمية تكفي لحد آخر رمضان (${date(dayStr(c.season.from))} إلى ${date(dayStr(c.season.to))}). ${c.season.from - SET.lead > dayNo(data.today) ? `آخر ميعاد للطلب عشان توصل قبل رمضان: ${date(dayStr(c.season.from - SET.lead))}.` : 'اطلب دلوقتي، ميعاد الوصول قبل رمضان ضيق.'} زيادة رمضان رقم تقديري، غيّره حسب ميزانية إعلاناتك.` : 'الكمية تكفي لحد وصول الجديد وبعده أيام التغطية.'} المنتج بيدخل الخطة لما يبيع قطعتين على الأقل.${miss ? ` ${num(miss)} منتج من غير تكلفة في سلة، فمش داخل في الإجمالي.` : ''}</p>
+    <p>${c.season ? `الكمية تكفي لحد آخر رمضان (${date(dayStr(c.season.from))} إلى ${date(dayStr(c.season.to))}). ${c.season.from - SET.lead > dayNo(data.today) ? `آخر ميعاد للطلب عشان توصل قبل رمضان: ${date(dayStr(c.season.from - SET.lead))}.` : 'اطلب دلوقتي، ميعاد الوصول قبل رمضان ضيق.'} زيادة رمضان رقم تقديري، غيّره حسب ميزانية إعلاناتك.` : 'الكمية تكفي لحد وصول الجديد وبعده أيام التغطية.'} المنتج بيدخل الخطة لما يبيع قطعتين على الأقل. الساعات القديمة (قبل مجموعة 24 ديسمبر) مش داخلة لأنها مش هتتصنع تاني.${miss ? ` ${num(miss)} منتج من غير تكلفة في سلة، فمش داخل في الإجمالي.` : ''}</p>
     <div class="bar"><label for="lead">أيام وصول البضاعة<input id="lead" type="number" min="0" max="180" value="${+SET.lead}"></label>${c.season ? `<label for="uplift">بيع رمضان × كام<input id="uplift" type="number" min="1" max="5" step="0.5" value="${+SET.uplift}"></label>` : `<label for="cover">تكفي كام يوم بعدها<input id="cover" type="number" min="1" max="180" value="${+SET.cover}"></label>`}<label for="safety">أيام احتياطي<input id="safety" type="number" min="0" max="60" value="${+SET.safety}"></label>${c.restock.length ? '<button class="main" id="copy" type="button">انسخ قائمة الشراء</button>' : ''}</div>
     ${c.restock.length ? table(['المنتج', 'اشترِ', 'المخزون', 'البيع اليومي', 'تكلفة الشراء', 'لو ما اشتريتش'], c.restock.map((r) => [name(r, `باع ${num(r.u30)} في 30 يوم`), `<span class="buy">${num(r.buy)}</span>`, num(r.qty), n1.format(r.ads), r.cost ? sar(r.buy * r.cost) : 'التكلفة ناقصة',
       r.margin > 0 ? `ربح ضايع حوالي ${sar(r.ads * 30 * r.margin)} في الشهر` : r.margin === null ? 'محتاج التكلفة للحساب' : 'السعر أقل من التكلفة'])) : ''}`;

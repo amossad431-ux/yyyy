@@ -99,4 +99,6 @@ Node.js 22, PostgreSQL 16 with `pg_dump` on the path, an HTTPS reverse proxy, `n
 | "Not connected" | `SALLA_CLIENT_ID`, `SALLA_CLIENT_SECRET` and `APP_ENCRYPTION_KEY` are all set, then connect again |
 | Orders arrive late | Webhook URL and secret in Salla. The scheduled sync still picks up missed orders |
 | A quantity needs review | It changed in Salla while an update was waiting. Decide in Salla Integration |
+| A quantity sent to Salla ends in review for a product managed by branches | The app writes the default branch only. Change the branch quantity in Salla |
+| Unlinked order lines | Salla sends order lines without a product id. They are matched by SKU, then by name and option. Give each product or option its own SKU |
 | App does not start | `docker compose logs app` names the setting that is wrong |

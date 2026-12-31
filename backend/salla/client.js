@@ -36,24 +36,31 @@ async function tokenRequest(params) {
 }
 
 const expiry = (t) => {
-  if (t.expires_in) return new Date(Date.now() + Number(t.expires_in) * 1000);
-  const at = Number(t.expires);
-  return at ? new Date(at * 1000) : new Date(Date.now() + 13 * 86400_000);
+  // Salla sends `expires` as a number of seconds from the token endpoint, but as a unix time in app.store.authorize.
+  const n = Number(t.expires_in ?? t.expires);
+  if (!(n > 0)) return new Date(Date.now() + 13 * 86400_000);
+  return new Date(n > 1e9 ? n * 1000 : Date.now() + n * 1000);
 };
 
 /** Stores tokens encrypted, but only after Salla has confirmed which store they belong to. */
 export async function saveTokens(tokens) {
   const headers = { authorization: `Bearer ${tokens.access_token}`, accept: 'application/json' };
-  const res = await fetch(`${config.salla.apiUrl}/store/info`, { headers, signal: AbortSignal.timeout(20_000) });
-  const store = (await res.json().catch(() => ({}))).data;
-  if (!res.ok || !store?.id) throw new SallaError(`store info refused (HTTP ${res.status})`, res.status);
+  const get = async (url) => {
+    const res = await fetch(url, { headers, signal: AbortSignal.timeout(20_000) });
+    return { status: res.status, data: res.ok ? (await res.json().catch(() => ({}))).data : null };
+  };
+  // The user info endpoint needs no scope, so it always tells which store the token belongs to.
+  const user = await get(`${config.salla.accountsUrl}/oauth2/user/info`);
+  const store = user.data?.merchant ?? user.data?.store;
+  if (!store?.id) throw new SallaError(`user info refused (HTTP ${user.status})`, user.status);
   if (config.salla.merchantId && String(store.id) !== config.salla.merchantId) throw bad('salla_wrong_store');
   const old = await one('SELECT merchant_id FROM salla_connection');
   // Mixing two stores in one database would corrupt every number.
   if (old.merchant_id && old.merchant_id !== Number(store.id)) throw bad('salla_other_store');
+  const currency = (await get(`${config.salla.apiUrl}/store/info`)).data?.currency ?? (await get(`${config.salla.apiUrl}/products?per_page=1`)).data?.[0]?.price?.currency ?? null;
   await query(`UPDATE salla_connection SET merchant_id = $1, store_name = $2, store_domain = $3, currency = $4, access_token_enc = $5, refresh_token_enc = $6, token_expires_at = $7, scope = $8,
     status = 'connected', last_error = NULL, last_ok_at = now(), connected_at = now(), updated_at = now()`,
-  [store.id, store.name ?? null, store.domain ?? null, store.currency ?? null, encrypt(tokens.access_token), tokens.refresh_token ? encrypt(tokens.refresh_token) : null, expiry(tokens), tokens.scope ?? null]);
+  [store.id, store.name ?? null, store.domain ?? null, currency, encrypt(tokens.access_token), tokens.refresh_token ? encrypt(tokens.refresh_token) : null, expiry(tokens), tokens.scope ?? null]);
   return store;
 }
 
@@ -87,7 +94,7 @@ async function accessToken(rejected) {
 let next = 0; // earliest time of the next request
 async function slot() {
   const at = Math.max(Date.now(), next);
-  next = at + Number(process.env.SALLA_MIN_INTERVAL_MS ?? 350);
+  next = at + Number(process.env.SALLA_MIN_INTERVAL_MS ?? 550); // the lowest plan allows 120 a minute
   if (at > Date.now()) await sleep(at - Date.now());
 }
 
@@ -134,7 +141,8 @@ export async function* pages(path, params = {}) {
     const json = await api('GET', path, { query: { ...params, page, per_page: 50 } });
     const list = json.data ?? [];
     yield { list, pagination: json.pagination ?? {} };
-    const last = json.pagination?.totalPages;
-    if (!list.length || (last != null ? page >= last : list.length < (json.pagination?.perPage ?? 50))) return;
+    if (!json.pagination) return; // some lists, such as order lines, come whole
+    const last = json.pagination.totalPages;
+    if (!list.length || (last != null ? page >= last : list.length < (json.pagination.perPage ?? 50))) return;
   }
 }

@@ -25,7 +25,7 @@ export function fakeStore() {
       const items = lines.map(([pid, quantity, vid]) => {
         const p = products.get(pid);
         if (take) s.take(pid, quantity, vid);
-        return { id: ++lineId, name: p.name, sku: vid ? p.skus.find((v) => v.id === vid).sku : p.sku, quantity, product_sku_id: vid ?? null, product: { id: pid }, amounts: { price_without_tax: money(p.price.amount), total: money(p.price.amount * quantity) } };
+        return { id: ++lineId, name: p.name, sku: vid ? p.skus.find((v) => v.id === vid).sku : p.sku, quantity, options: vid ? [{ id: 1, name: 'المقاس', value: { id: vid * 10, name: p.options[0].values.find((v) => v.id === vid * 10).name } }] : [], amounts: { price_without_tax: money(p.price.amount), total: money(p.price.amount * quantity) } };
       });
       const sub = items.reduce((n, i) => n + i.amounts.total.amount, 0);
       orders.set(id, { id, reference_id: 700000 + id, date: stamp(date ?? new Date(Date.now() - days * DAY)), status: { id: 1, name: status, slug: status }, currency: 'SAR', exchange_rate: { base_currency: 'SAR', exchange_currency: 'SAR', rate: '1.00000000' },
@@ -52,10 +52,11 @@ export function fakeStore() {
       if (p.get('grant_type') === 'authorization_code' && p.get('code') !== 'good-code') return send(400, { error: 'invalid_grant' });
       const n = Number(s.tokens.access.split('-')[1]) + 1;
       s.tokens = { access: `token-${n}`, refresh: `refresh-${n}` };
-      return send(200, { access_token: s.tokens.access, refresh_token: s.tokens.refresh, expires_in: 1209600, token_type: 'bearer', scope: 'offline_access' });
+      return send(200, { access_token: s.tokens.access, refresh_token: s.tokens.refresh, expires: 1209599, token_type: 'bearer', scope: 'offline_access' });
     }
     if (req.headers.authorization !== `Bearer ${s.tokens.access}`) return send(401, { status: 401, success: false, error: { code: 'Unauthorized', message: 'The access token is invalid' } });
     if (s.failNext) { const code = s.failNext; s.failNext = null; return send(code, { status: code, success: false, error: { code: 'error', message: 'broken' } }); }
+    if (path === '/oauth2/user/info') return send(200, { data: { id: 1, name: 'User', merchant: { id: s.storeId, name: 'متجر الاختبار', domain: 'https://store.example' } } });
     if (path === '/store/info') return send(200, { data: { id: s.storeId, name: 'متجر الاختبار', domain: 'https://store.example', currency: 'SAR' } });
     if (path === '/products') return send(200, page([...products.values()], q));
     let m;
@@ -71,7 +72,7 @@ export function fakeStore() {
       return send(200, { data: p });
     }
     if (path === '/orders') return send(200, page([...orders.values()].map(({ items, amounts, ...o }) => ({ ...o, total: amounts.total })), q));
-    if (path === '/orders/items') return send(200, page(orders.get(Number(q.get('order_id')))?.items ?? [], q));
+    if (path === '/orders/items') return send(200, { status: 200, success: true, data: orders.get(Number(q.get('order_id')))?.items ?? [] });
     if ((m = /^\/orders\/(\d+)$/.exec(path))) { const o = orders.get(Number(m[1])); if (!o) return send(404, { error: { message: 'not found' } }); const { items, ...rest } = o; return send(200, { data: rest }); }
     send(404, { error: { message: `no route ${path}` } });
   });

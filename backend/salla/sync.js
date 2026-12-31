@@ -73,9 +73,12 @@ export async function syncProducts() {
 
 /** Links order lines that arrived before their product did. */
 const relink = async () => {
-  await query(`UPDATE order_items oi SET item_id = x.id, unit_cost = COALESCE(oi.unit_cost, x.cost) FROM (
-      SELECT i.id, i.cost, i.salla_variant_id, p.salla_id, i.sku, count(*) OVER (PARTITION BY p.salla_id) AS n FROM items i JOIN products p ON p.id = i.product_id WHERE i.is_active) x
-    WHERE oi.item_id IS NULL AND ((oi.salla_variant_id IS NOT NULL AND x.salla_variant_id = oi.salla_variant_id) OR (x.salla_id = oi.salla_product_id AND (x.n = 1 OR (oi.sku IS NOT NULL AND x.sku = oi.sku))))`);
+  const lines = await rows('SELECT DISTINCT salla_product_id, salla_variant_id, sku, name FROM order_items WHERE item_id IS NULL AND quantity > 0');
+  for (const l of lines) {
+    const item = await findItem({ query }, l);
+    if (item) await query(`UPDATE order_items SET item_id = $1, unit_cost = COALESCE(unit_cost, $2) WHERE item_id IS NULL AND salla_product_id IS NOT DISTINCT FROM $3::bigint
+      AND salla_variant_id IS NOT DISTINCT FROM $4::bigint AND sku IS NOT DISTINCT FROM $5 AND name IS NOT DISTINCT FROM $6`, [item.id, item.cost, l.salla_product_id, l.salla_variant_id, l.sku, l.name]);
+  }
 };
 
 async function findItem(c, l) {
@@ -90,9 +93,14 @@ async function findItem(c, l) {
     if (same.length === 1) return same[0];
     if (list.length) return null;
   }
-  if (!l.sku) return null;
-  const by = (await c.query('SELECT id, cost FROM items WHERE sku = $1 AND is_active LIMIT 2', [l.sku])).rows;
-  return by.length === 1 ? by[0] : null;
+  // Only a single match counts. An uncertain line stays unlinked and is listed on the integration page.
+  const by = l.sku ? (await c.query('SELECT i.id, i.cost, i.variant_name, p.name FROM items i JOIN products p ON p.id = i.product_id WHERE i.sku = $1 AND i.is_active AND p.is_active', [l.sku])).rows : [];
+  if (by.length === 1) return by[0];
+  const named = by.length ? by.filter((i) => i.name === l.name)
+    : l.name ? (await c.query('SELECT i.id, i.cost, i.variant_name, i.product_id FROM items i JOIN products p ON p.id = i.product_id WHERE p.name = $1 AND i.is_active AND p.is_active', [l.name])).rows : [];
+  if (named.length === 1) return named[0];
+  const exact = named.filter((i) => l.options && i.variant_name === l.options);
+  return exact.length === 1 ? exact[0] : null;
 }
 
 /** Saves the order header from a list or detail row. `items_synced_at` stays empty until its lines are read. */

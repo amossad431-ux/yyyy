@@ -57,6 +57,22 @@ test('connecting syncs products, variants and orders', async () => {
   assert.equal(o.missing_cost, 1);
 });
 
+test('order lines without a product id are linked by SKU, else by name and option, never by guess', async () => {
+  const { token_expires_at } = await app.db.one('SELECT token_expires_at FROM salla_connection');
+  assert.ok(token_expires_at > Date.now() + 13 * 86400_000, 'the token must be kept for its two weeks');
+  store.product({ id: 30, name: 'بلا رمز', sku: '', variants: [{ id: 3001, name: 'أحمر', sku: '', quantity: 4 }, { id: 3002, name: 'أزرق', sku: '', quantity: 4 }] });
+  store.product({ id: 31, name: 'مكرر', sku: '', quantity: 1 }); store.product({ id: 32, name: 'مكرر', sku: '', quantity: 1 });
+  const ids = [store.order({ days: 1, lines: [[30, 1, 3002]] }), store.order({ days: 1, lines: [[31, 1]] })];
+  await sync.runSync('full');
+  const linked = async (id) => (await app.db.one('SELECT i.variant_name, oi.item_id FROM order_items oi LEFT JOIN items i ON i.id = oi.item_id WHERE oi.order_id = $1', [id]));
+  assert.equal((await linked(ids[0])).variant_name, 'أزرق');
+  assert.equal((await linked(ids[1])).item_id, null);
+  for (const id of [30, 31, 32]) store.products.delete(id);
+  for (const id of ids) store.orders.delete(id);
+  await app.db.query('DELETE FROM order_items WHERE order_id = ANY($1)', [ids]); await app.db.query('DELETE FROM orders WHERE id = ANY($1)', [ids]);
+  await sync.runSync('full');
+});
+
 test('classes follow the sales, each with a reason', async () => {
   const expected = [['سريع مربح', 'fast'], ['عادي', 'normal'], ['بطيء زائد', 'slow'], ['راكد', 'dead'], ['راكد بلا تكلفة', 'dead'], ['جديد', 'new']];
   for (const [name, cls] of expected) { const m = await find(name); assert.equal(m.cls, cls, `${name}: ${m.cls} ${JSON.stringify(m.why)}`); assert.ok(m.why.length); }

@@ -59,7 +59,10 @@ export function mapOrder(o, settings, storeCurrency) {
   };
 }
 
+// The documented order line has no product id, only a SKU, a name and the chosen options.
+const optionNames = (i) => (i.options ?? []).flatMap((o) => [o.value].flat()).map((v) => (v && typeof v === 'object' ? v.name : v)).filter((v) => typeof v === 'string' && v).join(' / ') || null;
 export const mapOrderItem = (i) => ({
+  options: optionNames(i),
   id: i.id, salla_product_id: int(i.product?.id ?? i.product_id), salla_variant_id: int(i.product_sku_id ?? i.variant_id ?? i.sku_id ?? i.product?.sku_id), sku: i.sku || i.product?.sku || null, name: i.name ?? i.product?.name ?? null,
   quantity: Math.max(0, int(i.quantity) ?? 0), weight: amount(i.amounts?.total) ?? (amount(i.amounts?.price_without_tax) ?? amount(i.price) ?? 0) * (int(i.quantity) ?? 0),
 });

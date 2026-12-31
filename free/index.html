@@ -115,7 +115,18 @@ function slimProduct(p) {
 const slimOrder = (o) => ({ id: o.id, day: o.date.date.slice(0, 10), slug: o.status?.slug || '', total: Number(o.total?.amount) || 0,
   items: (o.items || []).map((i) => ({ n: i.name, q: Number(i.quantity) || 0, k: imageKey(i.thumbnail) })) });
 
-function compute({ products, orders, today }, { lead, cover, safety }) {
+/** The next Ramadan (Umm al-Qura calendar) that starts within 60 days or is running now, as day numbers. */
+const hijriMonth = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', timeZone: 'UTC' });
+function ramadan(t) {
+  const is = (n) => parseInt(hijriMonth.format(n * 864e5), 10) === 9;
+  let from = t; while (from <= t + 60 && !is(from)) from++;
+  if (from > t + 60) return null;
+  let to = from; while (is(to + 1)) to++;
+  return { from, to };
+}
+const PRIOR = 14; // a new product's own sales are blended with this many days of the average new product
+
+function compute({ products, orders, today }, { lead, cover, safety, uplift = 1 }) {
   const t = dayNo(today), first = t - 89;
   const byImg = new Map(), byName = new Map();
   for (const p of products) {
@@ -140,16 +151,28 @@ function compute({ products, orders, today }, { lead, cover, safety }) {
   const live = days.map(() => true);
   for (let i = 0; i < 90;) { let j = i; while (j < 90 && !days[j].orders) j++; if (j - i >= PAUSE) live.fill(false, i, j); i = j + 1; }
   const units = (id, n) => { let s = 0; for (const [i, q] of sold.get(id) || []) if (i >= 90 - n) s += q; return s; };
-  const rate = (id, n, from) => { let d = 0; for (let i = Math.max(90 - n, from); i < 90; i++) d += live[i]; return units(id, n) / Math.max(d, 7); };
+  const rate = (p, n) => { const { d, u } = span(p, n); return u / Math.max(d, 7); };
+  const season = ramadan(t), horizon = season ? season.to - t : lead + cover;
+  let weight = safety; // days of normal sales to have in stock, a Ramadan day counting more
+  for (let d = 1; d <= horizon; d++) weight += season && t + d >= season.from ? uplift : 1;
+  // Selling days: from the day it was added to the day it sold out, without the days the store was paused.
+  const span = (p, n) => {
+    const own = sold.get(p.id), end = p.qty === 0 && own ? Math.max(...own.keys()) + 1 : 90, from = Math.max(0, end - n, p.added ? dayNo(p.added) - first : 0);
+    let d = 0, u = 0; for (let i = from; i < end; i++) { d += live[i]; u += own?.get(i) || 0; }
+    return { d, u };
+  };
+  const isNew = (p) => p.added && t - dayNo(p.added) < 30;
+  const fresh = products.filter(isNew).map((p) => span(p, 90)), freshRate = fresh.reduce((s, x) => s + x.u, 0) / Math.max(1, fresh.reduce((s, x) => s + x.d, 0));
   const rows = products.map((p) => {
-    const age = p.added ? t - dayNo(p.added) : 999, from = Math.max(0, 90 - 1 - age);
+    const age = p.added ? t - dayNo(p.added) : 999;
     const u7 = units(p.id, 7), u30 = units(p.id, 30), u90 = units(p.id, 90);
-    const ads = 0.3 * rate(p.id, 7, from) + 0.5 * rate(p.id, 30, from) + 0.2 * rate(p.id, 90, from);
+    const own = span(p, 90);
+    const ads = !u90 ? 0 : isNew(p) ? (own.u + PRIOR * freshRate) / (own.d + PRIOR) : 0.3 * rate(p, 7) + 0.5 * rate(p, 30) + 0.2 * rate(p, 90);
     const left = p.qty === null ? Infinity : p.qty > 0 ? (ads ? p.qty / ads : Infinity) : 0;
     const last = sold.has(p.id) ? days[Math.max(...sold.get(p.id).keys())].day : '';
     const type = u90 === 0 ? (age < 30 ? 'new' : 'dead') : u30 >= 4 ? 'fast' : left > 180 && p.qty > 1 ? 'slow' : 'normal';
     const margin = p.cost ? p.price - p.cost : null;
-    const need = p.qty !== null && u90 >= 2 && left <= lead + safety ? Math.ceil(ads * (lead + safety + cover) - p.qty) : 0;
+    const need = p.qty !== null && u90 >= 2 && left <= (season ? horizon : lead + safety) ? Math.ceil(ads * weight - p.qty) : 0;
     return { ...p, u7, u30, u90, ads, left, last, age, type, margin, buy: Math.max(0, need), capital: (p.qty || 0) * p.cost };
   });
   const worth = (r) => r.ads * (r.margin ?? r.price * 0.5);
@@ -157,7 +180,7 @@ function compute({ products, orders, today }, { lead, cover, safety }) {
   const alerts = rows.filter((r) => r.qty !== null && r.u90 && (r.left <= 30)).map((r) => ({ ...r,
     level: r.u90 < 2 ? 'watch' : r.qty === 0 ? 'out' : r.left <= lead ? 'high' : 'soon' }))
     .sort((a, b) => ['out', 'high', 'soon', 'watch'].indexOf(a.level) - ['out', 'high', 'soon', 'watch'].indexOf(b.level) || worth(b) - worth(a));
-  return { rows, days, live, unmatched, restock, alerts,
+  return { rows, days, live, unmatched, restock, alerts, season,
     dead: rows.filter((r) => r.type === 'dead' && r.qty > 0).sort((a, b) => b.capital - a.capital),
     slow: rows.filter((r) => r.type === 'slow').sort((a, b) => b.capital - a.capital),
     push: rows.filter((r) => r.u30 >= 2 && r.qty >= 5 && r.left > lead + safety && r.margin > 0).sort((a, b) => worth(b) - worth(a)).slice(0, 5) };
@@ -239,7 +262,7 @@ async function load() {
 }
 
 /* ---------- Drawing ---------- */
-const SET = { lead: 14, cover: 30, safety: 7, ...store.get('inv.set') };
+const SET = { lead: 14, cover: 30, safety: 7, uplift: 1.5, ...store.get('inv.set') };
 const TYPE = { fast: ['سريع', 'g'], normal: ['عادي', ''], slow: ['بطيء', 'a'], dead: ['راكد', 'r'], new: ['جديد', 's'] };
 const LEVEL = { out: ['خلص وعليه طلب', 'r'], high: ['هيخلص قبل ما الجديد يوصل', 'r'], soon: ['هيخلص قريب', 'a'], watch: ['راقبه، باع مرة واحدة', 's'] };
 const VIEWS = [['alerts', 'التنبيهات'], ['restock', 'خطة الريستوك'], ['sales', 'حركة البيع'], ['stock', 'المخزون'], ['ideas', 'الاقتراحات']];
@@ -257,8 +280,8 @@ const PAGES = {
   restock: (c) => {
     const cost = c.restock.reduce((s, r) => s + r.buy * r.cost, 0), miss = c.restock.filter((r) => !r.cost).length;
     return `<h2>${c.restock.length ? `اشترِ ${num(c.restock.reduce((s, r) => s + r.buy, 0))} قطعة بتكلفة ${sar(cost)}` : 'مفيش حاجة محتاجة شراء دلوقتي'}</h2>
-    <p>مرتبة بالربح المتوقع. المنتج بيدخل الخطة لما يبيع قطعتين على الأقل ومخزونه ما يكفيش لحد وصول الجديد.${miss ? ` ${num(miss)} منتج من غير تكلفة في سلة، فمش داخل في الإجمالي.` : ''}</p>
-    <div class="bar"><label for="lead">أيام وصول البضاعة<input id="lead" type="number" min="0" max="180" value="${+SET.lead}"></label><label for="cover">تكفي كام يوم بعدها<input id="cover" type="number" min="1" max="180" value="${+SET.cover}"></label><label for="safety">أيام احتياطي<input id="safety" type="number" min="0" max="60" value="${+SET.safety}"></label>${c.restock.length ? '<button class="main" id="copy" type="button">انسخ قائمة الشراء</button>' : ''}</div>
+    <p>${c.season ? `الكمية تكفي لحد آخر رمضان (${date(dayStr(c.season.from))} إلى ${date(dayStr(c.season.to))}). ${c.season.from - SET.lead > dayNo(data.today) ? `آخر ميعاد للطلب عشان توصل قبل رمضان: ${date(dayStr(c.season.from - SET.lead))}.` : 'اطلب دلوقتي، ميعاد الوصول قبل رمضان ضيق.'} زيادة رمضان رقم تقديري، غيّره حسب ميزانية إعلاناتك.` : 'الكمية تكفي لحد وصول الجديد وبعده أيام التغطية.'} المنتج بيدخل الخطة لما يبيع قطعتين على الأقل.${miss ? ` ${num(miss)} منتج من غير تكلفة في سلة، فمش داخل في الإجمالي.` : ''}</p>
+    <div class="bar"><label for="lead">أيام وصول البضاعة<input id="lead" type="number" min="0" max="180" value="${+SET.lead}"></label>${c.season ? `<label for="uplift">بيع رمضان × كام<input id="uplift" type="number" min="1" max="5" step="0.5" value="${+SET.uplift}"></label>` : `<label for="cover">تكفي كام يوم بعدها<input id="cover" type="number" min="1" max="180" value="${+SET.cover}"></label>`}<label for="safety">أيام احتياطي<input id="safety" type="number" min="0" max="60" value="${+SET.safety}"></label>${c.restock.length ? '<button class="main" id="copy" type="button">انسخ قائمة الشراء</button>' : ''}</div>
     ${c.restock.length ? table(['المنتج', 'اشترِ', 'المخزون', 'البيع اليومي', 'تكلفة الشراء', 'لو ما اشتريتش'], c.restock.map((r) => [name(r, `باع ${num(r.u30)} في 30 يوم`), `<span class="buy">${num(r.buy)}</span>`, num(r.qty), n1.format(r.ads), r.cost ? sar(r.buy * r.cost) : 'التكلفة ناقصة',
       r.margin > 0 ? `ربح ضايع حوالي ${sar(r.ads * 30 * r.margin)} في الشهر` : r.margin === null ? 'محتاج التكلفة للحساب' : 'السعر أقل من التكلفة'])) : ''}`;
   },
@@ -282,8 +305,9 @@ const PAGES = {
 };
 const HOW = (c) => `<details><summary>الأرقام دي بتتحسب إزاي؟</summary><ul>
 <li>المصدر: منتجات سلة وطلبات آخر 90 يوم. الطلبات الملغية والمسترجعة والمحذوفة واللي لسه بانتظار الدفع مش محسوبة.</li>
-<li>البيع اليومي: متوسط آخر 7 أيام (30%) و30 يوم (50%) و90 يوم (20%)، من غير الأيام اللي المتجر كان واقف فيها 4 أيام متتالية أو أكتر.</li>
-<li>الشراء: البيع اليومي × (أيام الوصول + الاحتياطي + أيام التغطية) ناقص المخزون. ده توقع، ومش بيشمل بضاعة طلبتها ولسه ما وصلتش.</li>
+<li>البيع اليومي: متوسط آخر 7 أيام (30%) و30 يوم (50%) و90 يوم (20%). مش بنحسب الأيام اللي المتجر كان واقف فيها 4 أيام متتالية أو أكتر، ولا الأيام بعد ما المنتج خلص.</li>
+<li>المنتج الجديد (أقل من 30 يوم): بيعه لسه قليل، فبنخلطه بمتوسط المنتجات الجديدة كلها عشان ما نشتريش كتير على بيعتين أو تلاتة.</li>
+<li>الشراء: البيع اليومي × أيام التغطية والاحتياطي، ناقص المخزون. لو رمضان خلال 60 يوم، التغطية بتبقى لحد آخره وأيامه مضروبة في زيادة رمضان. ده توقع، ومش بيشمل بضاعة طلبتها ولسه ما وصلتش.</li>
 <li>سريع: 4 قطع أو أكتر في 30 يوم. بطيء: مخزونه يكفي أكتر من 180 يوم. راكد: مفيش بيع في 90 يوم. جديد: اتضاف من أقل من 30 يوم ولسه ما باعش.</li>
 ${c.unmatched ? `<li>${num(c.unmatched)} قطعة اتباعت من منتجات مش موجودة في سلة دلوقتي، فمش ظاهرة تحت أي منتج.</li>` : ''}</ul></details>`;
 
@@ -309,7 +333,7 @@ addEventListener('hashchange', () => { ui.more = 50; draw(); scrollTo(0, 0); });
 $('view').addEventListener('input', (e) => { if (e.target.id === 'q') { ui.q = e.target.value; ui.more = 50; drawList(); } });
 $('view').addEventListener('change', (e) => {
   const { id, value } = e.target;
-  if (id in SET) { const v = Math.round(Number(value)); if (value === '' || !(v >= +e.target.min && v <= +e.target.max)) { e.target.value = SET[id]; return; } SET[id] = v; store.set('inv.set', SET); draw(); $(id).focus(); }
+  if (id in SET) { const v = id === 'uplift' ? Number(value) : Math.round(Number(value)); if (value === '' || !(v >= +e.target.min && v <= +e.target.max)) { e.target.value = SET[id]; return; } SET[id] = v; store.set('inv.set', SET); draw(); $(id).focus(); }
   if (id === 'type') { ui.type = value; ui.more = 50; drawList(); }
   if (id === 'span') { ui.span = +value; draw(); $('span').focus(); }
 });
